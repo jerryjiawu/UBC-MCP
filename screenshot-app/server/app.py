@@ -122,6 +122,67 @@ def set_screenshot_text(screenshot_id):
     abort(404, description="That screenshot is no longer available.")
 
 
+# --- Device registry ---------------------------------------------------------
+# Lets machines on networks that hand out changing IPs (the NUC) say where they
+# are, so the PC and phone can find them. POST needs the full API_SECRET; GET
+# accepts a read-only key derived from it (HMAC "device-read"), so clients that
+# only look up addresses (the phone app) never hold the key to the screenshots.
+# Kept in memory like everything else: devices re-report every few minutes.
+
+_devices = {}
+_DEVICE_NAME_OK = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
+
+
+def _device_read_key():
+    return hmac.new(API_SECRET.encode(), b"device-read", "sha256").hexdigest()[:40]
+
+
+def _check_device_read():
+    if not API_SECRET:
+        abort(500, description="Server is misconfigured: API_SECRET is not set.")
+    provided = request.headers.get("X-API-Key", "")
+    if not (hmac.compare_digest(provided, API_SECRET) or hmac.compare_digest(provided, _device_read_key())):
+        abort(401, description="Invalid or missing API key.")
+
+
+def _device_name(name):
+    name = name.lower()
+    if not name or len(name) > 40 or not set(name) <= _DEVICE_NAME_OK:
+        abort(400, description="Bad device name.")
+    return name
+
+
+@app.route("/device/<name>", methods=["POST"])
+def report_device(name):
+    _check_auth()
+    name = _device_name(name)
+    data = request.get_json(silent=True) or {}
+    ip = str(data.get("ip", ""))
+    parts = ip.split(".")
+    if len(parts) != 4 or not all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+        abort(400, description="Expected {\"ip\": \"a.b.c.d\"}.")
+    if name not in _devices and len(_devices) >= 20:
+        abort(413, description="Too many devices.")
+    prev = _devices.get(name, {})
+    _devices[name] = {
+        "ip": ip,
+        "updated": time.time(),
+        "changed": prev.get("changed", time.time()) if prev.get("ip") == ip else time.time(),
+    }
+    return jsonify(_devices[name]), 200
+
+
+@app.route("/device/<name>", methods=["GET"])
+def get_device(name):
+    _check_device_read()
+    entry = _devices.get(_device_name(name))
+    if not entry:
+        abort(404, description="That device hasn't reported in yet.")
+    resp = jsonify(entry)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 # --- Web app (PWA) -----------------------------------------------------------
 
 @app.route("/", methods=["GET"])
