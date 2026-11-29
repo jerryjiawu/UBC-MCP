@@ -65,6 +65,16 @@
     </section>
 
     <section class="card">
+      <h2>Room sensor (Pico W)</h2>
+      <div class="big">
+        <div><b id="ptemp">–</b><span>room temp</span></div>
+        <div><b id="phum">–</b><span>humidity</span></div>
+        <div><b id="ppres">–</b><span>pressure hPa</span></div>
+      </div>
+      <div class="cap" id="pnote" style="margin-top:6px"></div>
+    </section>
+
+    <section class="card">
       <h2>System</h2>
       <div class="big">
         <div><b id="cpu">–</b><span>CPU package</span></div>
@@ -128,6 +138,11 @@ async function tick() {
     $('cpu').textContent = S.cpu_temp_c != null ? S.cpu_temp_c.toFixed(0) + '°' : '–';
     $('load').textContent = S.load ? S.load[0].toFixed(2) : '–';
     $('mem').textContent = S.mem_pct != null ? S.mem_pct.toFixed(0) + '%' : '–';
+    const P = L.pico || {};
+    $('ptemp').textContent = P.temp_c != null ? P.temp_c.toFixed(1) + '°' : '–';
+    $('phum').textContent = P.humidity_pct != null ? P.humidity_pct.toFixed(0) + '%' : '–';
+    $('ppres').textContent = P.pressure_hpa != null ? P.pressure_hpa.toFixed(0) : '–';
+    $('pnote').textContent = P.error ? 'Pico unreadable: ' + P.error : (P.chip_temp_c != null ? 'Pico chip ' + P.chip_temp_c.toFixed(1) + '°C' : '');
     const cores = S.cores || 8;
     let b = '';
     if (S.cpu_temp_c != null) b += bar('CPU temp', S.cpu_temp_c/100, S.cpu_temp_c.toFixed(0)+'°', false);
