@@ -141,7 +141,8 @@ def _check_device_read():
     if not API_SECRET:
         abort(500, description="Server is misconfigured: API_SECRET is not set.")
     provided = request.headers.get("X-API-Key", "")
-    if not (hmac.compare_digest(provided, API_SECRET) or hmac.compare_digest(provided, _device_read_key())):
+    if not (hmac.compare_digest(provided, API_SECRET) or hmac.compare_digest(provided, _device_read_key())
+            or hmac.compare_digest(provided, _control_key())):  # the control key may also look
         abort(401, description="Invalid or missing API key.")
 
 
@@ -246,6 +247,126 @@ def nuc_frame():
     resp = Response(_nuc["frame"], mimetype="image/jpeg")
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+# --- NUC remote control --------------------------------------------------------
+# The dashboard queues commands; the NUC (nuc_report.py) polls /nuc/commands with
+# the full secret, runs each against the fox's local API and posts the result.
+# Queuing needs the *control* key (HMAC "nuc-control" of API_SECRET), so the
+# read-only viewer key can look but not touch. Only an allowlist of operations
+# with validated arguments is accepted; nothing here can run arbitrary commands.
+
+_cmds = {}  # id -> {op, args, status: queued|sent|done|expired, created, result}
+_ACTIVITIES = {"sleep", "shower", "wash_hands", "use_toilet", "use_computer", "wander", "rest"}
+_SIMPLE_OPS = {"pet", "think_now", "pause", "resume", "stop_activity", "emergency_stop", "clear_emergency"}
+CMD_TTL = 120  # seconds a command may wait for the NUC before it expires
+
+
+def _control_key():
+    return hmac.new(API_SECRET.encode(), b"nuc-control", "sha256").hexdigest()[:40]
+
+
+def _check_control():
+    if not API_SECRET:
+        abort(500, description="Server is misconfigured: API_SECRET is not set.")
+    provided = request.headers.get("X-API-Key", "")
+    if not (hmac.compare_digest(provided, API_SECRET) or hmac.compare_digest(provided, _control_key())):
+        abort(401, description="This key can't control the NUC.")
+
+
+def _validate_command(data):
+    op = data.get("op")
+    if op in _SIMPLE_OPS:
+        return op, {}
+    if op == "chat":
+        text = str(data.get("text", "")).strip()
+        if not 0 < len(text) <= 500:
+            abort(400, description="Message must be 1-500 characters.")
+        return op, {"text": text}
+    if op == "send_to":
+        if data.get("activity") not in _ACTIVITIES:
+            abort(400, description="Unknown activity.")
+        return op, {"activity": data["activity"]}
+    if op == "screen":
+        if data.get("mode") not in ("relax", "study", "btop"):
+            abort(400, description="Unknown screen mode.")
+        return op, {"mode": data["mode"]}
+    if op in ("approve", "deny"):
+        aid = str(data.get("id", ""))
+        if not 0 < len(aid) <= 64 or not set(aid) <= set("abcdefghijklmnopqrstuvwxyz0123456789-_"):
+            abort(400, description="Bad approval id.")
+        return op, {"id": aid}
+    abort(400, description="Unknown operation.")
+
+
+def _expire_commands():
+    now = time.time()
+    for c in _cmds.values():
+        if c["status"] == "queued" and now - c["created"] > CMD_TTL:
+            c.update(status="expired", result={"ok": False, "error": "the NUC didn't pick this up in time"})
+    for cid in sorted(_cmds, key=lambda k: _cmds[k]["created"])[:-50]:  # keep the last 50
+        del _cmds[cid]
+
+
+@app.route("/nuc/control", methods=["GET"])
+def nuc_control_check():
+    _check_control()
+    return jsonify(ok=True)
+
+
+@app.route("/nuc/control", methods=["POST"])
+def nuc_control():
+    _check_control()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400, description="Expected a JSON object.")
+    op, args = _validate_command(data)
+    _expire_commands()
+    if sum(c["status"] == "queued" for c in _cmds.values()) >= 20:
+        abort(429, description="Too many commands waiting for the NUC.")
+    cid = uuid.uuid4().hex[:16]
+    _cmds[cid] = {"id": cid, "op": op, "args": args, "status": "queued", "created": time.time(), "result": None}
+    return jsonify(id=cid), 200
+
+
+@app.route("/nuc/control/<cid>", methods=["GET"])
+def nuc_control_status(cid):
+    _check_control()
+    _expire_commands()
+    c = _cmds.get(cid)
+    if not c:
+        abort(404, description="Unknown command.")
+    resp = jsonify(status=c["status"], op=c["op"], result=c["result"])
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/nuc/commands", methods=["GET"])
+def nuc_commands():
+    _check_auth()  # the NUC itself (full secret)
+    _expire_commands()
+    out = []
+    for c in sorted(_cmds.values(), key=lambda c: c["created"]):
+        if c["status"] == "queued":
+            c["status"] = "sent"
+            out.append({"id": c["id"], "op": c["op"], "args": c["args"]})
+    resp = jsonify(commands=out)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/nuc/commands/<cid>/result", methods=["POST"])
+def nuc_command_result(cid):
+    _check_auth()
+    c = _cmds.get(cid)
+    if not c:
+        abort(404, description="Unknown command.")
+    raw = request.get_data()
+    if len(raw) > 16 * 1024:
+        abort(413, description="Result too large.")
+    data = request.get_json(silent=True)
+    c.update(status="done", result=data if isinstance(data, dict) else {"ok": False, "error": "bad result"})
+    return jsonify(status="ok"), 200
 
 
 @app.route("/nuc", methods=["GET"])

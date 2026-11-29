@@ -4,92 +4,243 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b2a1c">
 <title>jerry-nuc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#12161c; --card:#1b212b; --line:#2a3240; --fg:#e8edf4; --dim:#8b97a8; --ok:#5ad19a; --warn:#f2b84b; --bad:#ef6a6a; --acc:#ff9a4d; }
+  /* Minecraft GUI look: dirt background, stone-grey inventory panels with bevels, grey buttons. */
+  :root {
+    --panel:#c6c6c6; --panel-hi:#ffffff; --panel-lo:#555555; --ink:#3f3f3f; --dim:#6b6b6b;
+    --btn:#727272; --btn-hi:#a8a8a8; --btn-lo:#3c3c3c; --btn-hover:#7b86c8;
+    --good:#55c33b; --warn:#e8b23a; --bad:#d6392f; --xp:#7efc20; --gold:#ffd75e;
+    --slot:#8b8b8b; --slot-hi:#ffffff; --slot-lo:#373737;
+    --font:'VT323', ui-monospace, monospace; --title:'Silkscreen', 'VT323', monospace;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif; padding:max(14px,env(safe-area-inset-top)) 14px 40px; }
-  header { display:flex; align-items:center; gap:10px; margin:4px 0 14px; }
-  h1 { font-size:20px; margin:0; font-weight:650; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--dim); }
-  .dot.ok { background:var(--ok); box-shadow:0 0 8px var(--ok); } .dot.bad { background:var(--bad); }
-  #age { color:var(--dim); font-size:13px; margin-left:auto; }
-  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); max-width:1100px; margin:0 auto; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
-  .card h2 { margin:0 0 10px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; color:#fff; font:21px/1.15 var(--font); padding:max(12px,env(safe-area-inset-top)) 12px 48px;
+    background-color:#3b2a1c; image-rendering:pixelated;
+    /* 16x16 dirt tile, darkened like the Minecraft options screen */
+    background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%23866043'/%3E%3Cg fill='%23593d29'%3E%3Crect x='4' y='0' width='4' height='4'/%3E%3Crect x='24' y='8' width='4' height='4'/%3E%3Crect x='44' y='4' width='8' height='4'/%3E%3Crect x='12' y='20' width='4' height='4'/%3E%3Crect x='36' y='24' width='4' height='4'/%3E%3Crect x='56' y='20' width='4' height='8'/%3E%3Crect x='0' y='36' width='8' height='4'/%3E%3Crect x='20' y='40' width='4' height='4'/%3E%3Crect x='44' y='44' width='4' height='4'/%3E%3Crect x='8' y='56' width='4' height='4'/%3E%3Crect x='32' y='56' width='8' height='4'/%3E%3Crect x='52' y='52' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%2396704f'%3E%3Crect x='16' y='4' width='4' height='4'/%3E%3Crect x='32' y='12' width='4' height='4'/%3E%3Crect x='0' y='16' width='4' height='4'/%3E%3Crect x='48' y='32' width='4' height='4'/%3E%3Crect x='28' y='32' width='4' height='4'/%3E%3Crect x='12' y='44' width='4' height='4'/%3E%3Crect x='60' y='60' width='4' height='4'/%3E%3Crect x='40' y='60' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%23b9855c'%3E%3Crect x='8' y='28' width='4' height='4'/%3E%3Crect x='52' y='12' width='4' height='4'/%3E%3Crect x='24' y='52' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:auto, 64px 64px;
+  }
+  h1, h2, .btn, .title { font-family:var(--title); font-weight:400; }
+  .shadow, h1, .btn, .slot .lbl { text-shadow:2px 2px 0 #3f3f3f; }
+  header { display:flex; align-items:center; gap:12px; max-width:1180px; margin:2px auto 14px; flex-wrap:wrap; }
+  h1 { font-size:26px; margin:0; letter-spacing:1px; }
+  h1 .sub { color:#ffff55; font-size:15px; display:block; letter-spacing:0; }
+  #age { margin-left:auto; color:#c7c7c7; font-size:19px; }
+  .dot { width:14px; height:14px; background:#777; box-shadow:inset -3px -3px 0 rgba(0,0,0,.35); }
+  .dot.ok { background:var(--good); } .dot.bad { background:var(--bad); }
+
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); max-width:1180px; margin:0 auto; }
   .wide { grid-column:1/-1; }
-  #frame { width:100%; border-radius:10px; display:block; background:#000; aspect-ratio:5/3; object-fit:cover; image-rendering:auto; }
-  .status { font-size:18px; font-weight:600; margin:2px 0 4px; }
-  .thought { color:var(--dim); font-style:italic; }
-  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-  .big div { background:var(--bg); border-radius:10px; padding:10px; }
-  .big b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .big span { color:var(--dim); font-size:12px; }
-  .row { display:grid; grid-template-columns:96px 1fr 38px; gap:8px; align-items:center; margin:5px 0; font-size:13px; }
-  .row .lbl { color:var(--dim); } .row .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--dim); }
-  .bar { height:8px; background:var(--bg); border-radius:5px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); border-radius:5px; }
-  .bar.ok i { background:var(--ok); } .bar.warn i { background:var(--warn); } .bar.bad i { background:var(--bad); }
-  svg.spark { width:100%; height:54px; display:block; } .cap { display:flex; justify-content:space-between; color:var(--dim); font-size:12px; margin-top:2px; }
-  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; } .kv dt { color:var(--dim); } .kv dd { margin:0; text-align:right; word-break:break-word; }
-  .chip { display:inline-block; padding:2px 8px; border-radius:99px; background:var(--bg); border:1px solid var(--line); font-size:12px; margin:0 4px 4px 0; }
-  .chip.ok { color:var(--ok); } .chip.bad { color:var(--bad); }
-  #gate { max-width:360px; margin:20vh auto; text-align:center; } #gate input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); font-size:16px; margin:12px 0; }
-  #gate button { padding:10px 18px; border-radius:10px; border:0; background:var(--acc); color:#000; font-weight:650; font-size:15px; }
-  #err { color:var(--bad); font-size:13px; min-height:18px; }
+  /* inventory panel */
+  .panel { background:var(--panel); color:var(--ink); padding:12px 14px 14px; position:relative; min-width:0;
+    border:3px solid #000; box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); border-radius:4px; }
+  .panel h2 { margin:0 0 10px; font-size:15px; color:var(--ink); letter-spacing:.5px; display:flex; gap:8px; align-items:center; }
+  .panel h2 .r { margin-left:auto; font-family:var(--font); font-size:18px; color:var(--dim); letter-spacing:0; }
+  .muted { color:var(--dim); }
+
+  /* slots (recessed) */
+  .well { background:var(--slot); border:0; box-shadow:inset 3px 3px 0 var(--slot-lo), inset -3px -3px 0 var(--slot-hi); padding:8px; }
+
+  /* buttons */
+  .btn { appearance:none; cursor:pointer; font-size:13px; color:#fff; padding:10px 12px; min-height:42px; letter-spacing:.5px;
+    background:var(--btn); border:2px solid #000; border-radius:0; text-align:center; user-select:none;
+    box-shadow:inset 2px 2px 0 var(--btn-hi), inset -2px -3px 0 var(--btn-lo); }
+  .btn:hover:not(:disabled), .btn:focus-visible { background:var(--btn-hover); outline:none; box-shadow:inset 2px 2px 0 #bcc4ff, inset -2px -3px 0 #3d4580; }
+  .btn:active:not(:disabled) { box-shadow:inset 2px 2px 0 var(--btn-lo), inset -2px -2px 0 var(--btn-hi); }
+  .btn:disabled { color:#a0a0a0; background:#4d4d4d; box-shadow:none; cursor:default; text-shadow:none; }
+  .btn.red { background:#9b2a22; box-shadow:inset 2px 2px 0 #e06156, inset -2px -3px 0 #4f120e; }
+  .btn.green { background:#3f7d2a; box-shadow:inset 2px 2px 0 #7fcf5f, inset -2px -3px 0 #1d3d12; }
+  .btn.on { background:#4a6fb3; box-shadow:inset 2px 2px 0 #9cb9f0, inset -2px -3px 0 #1d3561; }
+  .row-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+
+  /* live screen in an item frame */
+  .frame { padding:10px; background:#6b4a2b; border:3px solid #000; box-shadow:inset 3px 3px 0 #a0754a, inset -3px -3px 0 #3d2914; }
+  #frame { width:100%; display:block; background:#000; aspect-ratio:5/3; object-fit:cover; image-rendering:auto; }
+  .cap { display:flex; justify-content:space-between; gap:8px; color:var(--dim); font-size:18px; margin-top:6px; flex-wrap:wrap; }
+
+  /* Fennel */
+  .status { font-size:28px; color:#222; margin:0 0 2px; }
+  .thought { color:#4b4b4b; font-size:20px; margin-bottom:8px; }
+  .tag { display:inline-block; padding:1px 7px; margin:0 4px 4px 0; font-size:17px; background:#8b8b8b; color:#fff; border:2px solid #000;
+    text-shadow:1px 1px 0 #3f3f3f; box-shadow:inset 1px 1px 0 #bdbdbd, inset -1px -1px 0 #4d4d4d; }
+  .tag.ok { background:#3f7d2a; } .tag.bad { background:#9b2a22; } .tag.gold { background:#9a7a1b; }
+  .icons { display:flex; gap:2px; margin:2px 0 6px; flex-wrap:wrap; align-items:center; }
+  .icons svg { width:18px; height:18px; image-rendering:pixelated; }
+  .icons .lbl { width:96px; color:var(--ink); font-size:19px; }
+  .meter { display:grid; grid-template-columns:96px 1fr 44px; gap:8px; align-items:center; margin:5px 0; font-size:19px; }
+  .meter .v { text-align:right; color:var(--dim); }
+  .xp { height:12px; background:#1b1b1b; border:2px solid #000; position:relative; }
+  .xp i { position:absolute; inset:0 auto 0 0; background:var(--xp); box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
+  .xp.warn i { background:var(--warn); } .xp.bad i { background:var(--bad); }
+
+  /* hotbar: send Fennel somewhere */
+  .hotbar { display:grid; grid-template-columns:repeat(7,1fr); gap:0; background:#1e1e1e; border:3px solid #000; padding:3px; max-width:620px; }
+  .slot { position:relative; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;
+    background:#8b8b8b; border:none; color:#fff; font:inherit; padding:2px; box-shadow:inset 3px 3px 0 #373737, inset -3px -3px 0 #fff; min-width:0; }
+  .slot:hover:not(:disabled) { background:#a3a3d6; }
+  .slot .ic { font-size:clamp(22px,5vw,32px); line-height:1; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4)); }
+  .slot .lbl { font-size:clamp(13px,2.6vw,17px); margin-top:2px; white-space:nowrap; overflow:hidden; max-width:100%; }
+  .slot.sel { outline:4px solid #fff; outline-offset:-2px; z-index:1; background:#a5a5a5; }
+  .slot:disabled { cursor:default; opacity:.55; }
+
+  /* chat, Minecraft style */
+  .chat { background:rgba(0,0,0,.72); color:#fff; padding:8px 10px; height:300px; overflow-y:auto; font-size:21px; border:3px solid #000; }
+  .chat p { margin:0 0 4px; word-wrap:break-word; text-shadow:2px 2px 0 #3f3f3f; }
+  .chat .me b { color:#55ffff; } .chat .fox b { color:#ffaa00; } .chat .sys { color:#aaaaaa; font-style:italic; }
+  .chatin { display:flex; gap:8px; margin-top:8px; }
+  .chatin input { flex:1; min-width:0; font:inherit; font-size:21px; color:#fff; background:#000; border:3px solid #a0a0a0; padding:6px 8px; outline:none; border-radius:0; }
+  .chatin input:focus { border-color:#fff; }
+
+  /* sign + F3 */
+  .sign { background:#a77d47; color:#1e140a; border:3px solid #3d2914; padding:10px; text-align:center;
+    box-shadow:inset 3px 3px 0 #c49a62, inset -3px -3px 0 #6e4c25;
+    background-image:repeating-linear-gradient(180deg, transparent 0 22px, rgba(0,0,0,.14) 22px 24px); }
+  .sign .big { font-size:44px; line-height:1; }
+  .sign .small { font-size:21px; }
+  .sign-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; }
+  .f3 { background:#20324a; color:#e0e0e0; padding:8px 10px; border:3px solid #000; font-size:20px; }
+  .f3 p { margin:0 0 3px; display:table; background:rgba(0,0,0,.35); padding:0 5px; text-shadow:2px 2px 0 #3f3f3f; }
+  .f3 .y { color:var(--gold); } .f3 .r { color:#ff6b5e; } .f3 .w { color:#fff; }
+  svg.spark { width:100%; height:56px; display:block; background:#1b1b1b; border:2px solid #000; }
+
+  /* approvals */
+  .approval { border:3px solid #000; background:#e8d8a8; color:#3b2a10; padding:8px; margin-bottom:8px; }
+  .approval .row-btns { margin-top:6px; }
+
+  /* toasts (advancement style) */
+  #toasts { position:fixed; right:12px; top:max(12px,env(safe-area-inset-top)); display:flex; flex-direction:column; gap:8px; z-index:9; width:min(330px,calc(100vw - 24px)); }
+  .toast { background:#212121; border:3px solid #000; box-shadow:inset 2px 2px 0 #5a5a5a, inset -2px -2px 0 #0d0d0d; padding:8px 10px; font-size:19px;
+    animation:slide .25s steps(4) both; }
+  .toast b { display:block; color:#ffff55; font-family:var(--title); font-size:12px; font-weight:400; margin-bottom:2px; }
+  .toast.err b { color:#ff5555; }
+  @keyframes slide { from { transform:translateX(110%); } to { transform:none; } }
+
+  /* key gate */
+  #gate { max-width:420px; margin:16vh auto; text-align:center; }
+  #gate .panel { text-align:left; }
+  input.key { width:100%; font:inherit; font-size:21px; padding:8px; margin:10px 0; color:#fff; background:#000; border:3px solid #a0a0a0; border-radius:0; }
+  #err, #cerr { color:var(--bad); min-height:22px; font-size:19px; }
+  .locked { text-align:center; padding:6px 0 2px; }
   [hidden] { display:none !important; }
+  @media (max-width:520px) { body { font-size:20px; } .grid { grid-template-columns:1fr; } h1 { font-size:22px; } .btn { font-size:12px; padding:9px 8px; } }
+  @media (prefers-reduced-motion:reduce) { .toast { animation:none; } }
 </style>
 </head>
 <body>
+<div id="toasts" aria-live="polite"></div>
+
 <div id="gate" hidden>
-  <h1>jerry-nuc</h1>
-  <p style="color:var(--dim)">Enter the viewer key once. It stays on this device.</p>
-  <input id="key" type="password" placeholder="viewer key" autocomplete="off">
-  <button id="go">Open</button>
-  <div id="err"></div>
+  <h1 class="shadow">jerry-nuc</h1>
+  <div class="panel" style="margin-top:14px">
+    <h2>Enter key</h2>
+    <div class="muted">Viewer key to watch, or control key to also steer Fennel. It stays on this device.</div>
+    <input id="key" class="key" type="password" placeholder="key" autocomplete="off" aria-label="Dashboard key">
+    <button class="btn green" id="go" style="width:100%">Join world</button>
+    <div id="err"></div>
+  </div>
 </div>
 
 <main id="app" hidden>
-  <header><span class="dot" id="dot"></span><h1>jerry-nuc</h1><span id="age">connecting…</span></header>
+  <header>
+    <span class="dot" id="dot" aria-hidden="true"></span>
+    <h1>jerry-nuc<span class="sub" id="splash">Fennel's den!</span></h1>
+    <span id="age">connecting…</span>
+  </header>
+
   <div class="grid">
-    <section class="card">
-      <h2>Fennel's room</h2>
-      <img id="frame" alt="what the NUC screen shows right now">
-      <div class="cap"><span id="screenmode">&nbsp;</span><span id="frameage"></span></div>
+    <!-- the room, live -->
+    <section class="panel">
+      <h2>Fennel's room <span class="r" id="frameage"></span></h2>
+      <div class="frame"><img id="frame" alt="What the NUC screen shows right now"></div>
+      <div class="cap"><span id="screenmode">&nbsp;</span></div>
     </section>
 
-    <section class="card">
-      <h2>Fennel</h2>
+    <!-- Fennel -->
+    <section class="panel">
+      <h2>Fennel <span class="r" id="foxstate"></span></h2>
       <div class="status" id="status">…</div>
       <div class="thought" id="thought"></div>
-      <div id="chips" style="margin:8px 0"></div>
+      <div id="tags"></div>
+      <div id="hearts" class="icons"></div>
+      <div id="bubbles" class="icons"></div>
       <div id="needs"></div>
     </section>
 
-    <section class="card">
-      <h2>Room sensor (Pico W)</h2>
-      <div class="big">
-        <div><b id="ptemp">–</b><span>room temp</span></div>
-        <div><b id="phum">–</b><span>humidity</span></div>
-        <div><b id="ppres">–</b><span>pressure hPa</span></div>
-      </div>
-      <div class="cap" id="pnote" style="margin-top:6px"></div>
+    <!-- chat -->
+    <section class="panel">
+      <h2>Chat <span class="r">talk to Fennel</span></h2>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form class="chatin" id="chatform">
+        <input id="msg" maxlength="500" placeholder="Say something…" autocomplete="off" aria-label="Message to Fennel">
+        <button class="btn green" id="send">Send</button>
+      </form>
     </section>
 
-    <section class="card">
-      <h2>System</h2>
-      <div class="big">
-        <div><b id="cpu">–</b><span>CPU package</span></div>
-        <div><b id="load">–</b><span>load (8 cores)</span></div>
-        <div><b id="mem">–</b><span>memory</span></div>
+    <!-- controls -->
+    <section class="panel wide" id="controls">
+      <h2>Controls <span class="r" id="ctlnote"></span></h2>
+      <div id="locked" class="locked" hidden>
+        <div class="muted">This key can only watch. Enter the control key to steer Fennel.</div>
+        <div class="chatin"><input id="ckey" class="key" type="password" placeholder="control key" autocomplete="off" aria-label="Control key" style="margin:0">
+          <button class="btn green" id="cgo">Unlock</button></div>
+        <div id="cerr"></div>
       </div>
-      <div id="bars"></div>
-      <dl class="kv" id="kv" style="margin-top:10px"></dl>
+      <div id="ctl">
+        <div class="muted" style="margin-bottom:6px">Send Fennel to…</div>
+        <div class="hotbar" id="hotbar" role="group" aria-label="Send Fennel to an activity"></div>
+        <div class="row-btns" style="margin-top:12px">
+          <button class="btn" data-op="pet">Pet Fennel</button>
+          <button class="btn" data-op="think_now">Think now</button>
+          <button class="btn" id="pausebtn" data-op="pause">Pause mind</button>
+          <button class="btn" data-op="stop_activity">Stop activity</button>
+        </div>
+        <div class="muted" style="margin:12px 0 6px">NUC screen</div>
+        <div class="row-btns" id="modes">
+          <button class="btn" data-mode="relax">Fox room</button>
+          <button class="btn" data-mode="study">Study</button>
+          <button class="btn" data-mode="btop">btop</button>
+          <button class="btn red" id="estop">Emergency stop</button>
+        </div>
+        <div id="approvals" style="margin-top:12px"></div>
+      </div>
     </section>
 
-    <section class="card">
+    <!-- room sensor -->
+    <section class="panel">
+      <h2>Room sensor <span class="r">Pico W</span></h2>
+      <div class="sign">
+        <div class="big" id="ptemp">–</div>
+        <div class="small" id="pfeel">&nbsp;</div>
+        <div class="sign-grid">
+          <div><div class="small">Humidity</div><div class="big" style="font-size:32px" id="phum">–</div></div>
+          <div><div class="small">Pressure</div><div class="big" style="font-size:32px" id="ppres">–</div></div>
+          <div><div class="small">Pico chip</div><div class="big" style="font-size:32px" id="pchip">–</div></div>
+        </div>
+      </div>
+      <div class="cap"><span id="pnote"></span><span>also shown on the sign in Fennel's room</span></div>
+    </section>
+
+    <!-- system: F3 debug screen -->
+    <section class="panel">
+      <h2>System <span class="r">F3</span></h2>
+      <div class="f3" id="f3"></div>
+      <div id="bars" style="margin-top:10px"></div>
+    </section>
+
+    <!-- history -->
+    <section class="panel">
       <h2>Last ~2 hours</h2>
-      <div class="cap"><span>CPU temp °C</span><span id="s1"></span></div><svg class="spark" id="sp1" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
-      <div class="cap" style="margin-top:8px"><span>Load (1 min)</span><span id="s2"></span></div><svg class="spark" id="sp2" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
-      <div class="cap" style="margin-top:8px"><span>Memory %</span><span id="s3"></span></div><svg class="spark" id="sp3" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+      <div class="cap" style="margin:0 0 2px"><span>CPU temp °C</span><span id="s1"></span></div><svg class="spark" id="sp1" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+      <div class="cap" style="margin:8px 0 2px"><span>Load (1 min)</span><span id="s2"></span></div><svg class="spark" id="sp2" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+      <div class="cap" style="margin:8px 0 2px"><span>Memory %</span><span id="s3"></span></div><svg class="spark" id="sp3" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
     </section>
   </div>
 </main>
@@ -97,15 +248,36 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let KEY = localStorage.getItem('nucKey') || '';
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+                set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
+let KEY = store.get('nucKey'), CKEY = store.get('nucControlKey');
 const m = location.hash.match(/k=([^&]+)/);
-if (m) { KEY = decodeURIComponent(m[1]); localStorage.setItem('nucKey', KEY); history.replaceState(null, '', location.pathname); }
+if (m) { KEY = decodeURIComponent(m[1]); store.set('nucKey', KEY); history.replaceState(null, '', location.pathname); }
+let canControl = false, latest = null;
 
-const NEEDS = [['energy','Energy',1],['comfort','Comfort',1],['hygiene','Hygiene',1],['social','Social',1],['stimulation','Stimulation',1],['boredom','Boredom',0],['bladder','Bladder',0],['sleepPressure','Sleepy',0]];
-function bar(label, frac, text, goodHigh) {
+const SPLASH = ['Fennel\'s den!', 'Now with real sensors!', 'Also try btop!', '100% fox!', 'Pixel perfect!', 'Powered by a NUC!', 'Pet the fox!', 'Not a creeper!'];
+$('splash').textContent = SPLASH[Math.floor(Math.random() * SPLASH.length)];
+
+const PLACES = [
+  ['use_computer', '💻', 'Desk'], ['sleep', '🛏️', 'Bed'], ['shower', '🚿', 'Shower'], ['wash_hands', '🧼', 'Sink'],
+  ['use_toilet', '🚽', 'Toilet'], ['wander', '🐾', 'Wander'], ['rest', '💤', 'Rest'],
+];
+$('hotbar').innerHTML = PLACES.map(([k, ic, l]) => `<button class="slot" data-act="${k}" title="Send Fennel: ${l}"><span class="ic" aria-hidden="true">${ic}</span><span class="lbl">${l}</span></button>`).join('');
+
+// pixel icons
+const HEART = (fill) => `<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 0h3v1h1V0h3v1h1v4H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V1h1z"/><path fill="#3a0d0d" d="M1 1h3v1h1V1h3v4H7v1H6v1H5v1H4V7H3V6H2V5H1z"/>${fill ? `<path fill="#e01e1e" d="M1 1h3v1h1V1h3v4H7v1H6v1H5v1H4V7H3V6H2V5H1z" ${fill === 0.5 ? 'style="clip-path:inset(0 50% 0 0)"' : ''}/><path fill="#ff8c8c" d="M2 2h1v1H2z"/>` : ''}</svg>`;
+const BUBBLE = (on) => `<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${on ? '<path fill="#000" d="M3 0h3v1h1v1h1v1h1v3H8v1H7v1H6v1H3V8H2V7H1V6H0V3h1V2h1V1h1z"/><path fill="#2a6fd6" d="M3 1h3v1h1v1h1v3H7v1H6v1H3V7H2V6H1V3h1V2h1z"/><path fill="#cfe7ff" d="M3 2h1v1H3zM2 3h1v1H2z"/>' : ''}</svg>`;
+function icons(id, label, frac, fn) {
+  const n = Math.round(Math.max(0, Math.min(1, frac || 0)) * 20) / 2;   // 0..10 in halves
+  let h = `<span class="lbl">${esc(label)}</span>`;
+  for (let i = 0; i < 10; i++) h += fn === HEART ? HEART(n >= i + 1 ? 1 : n >= i + 0.5 ? 0.5 : 0) : BUBBLE(n >= i + 0.5);
+  $(id).innerHTML = h;
+}
+const NEEDS = [['comfort','Comfort',1],['social','Social',1],['stimulation','Fun',1],['boredom','Boredom',0],['bladder','Bladder',0],['sleepPressure','Sleepy',0]];
+function meter(label, frac, text, goodHigh) {
   frac = Math.max(0, Math.min(1, frac || 0));
-  const cls = goodHigh === null ? '' : (goodHigh ? (frac > .5 ? 'ok' : frac > .25 ? 'warn' : 'bad') : (frac < .5 ? 'ok' : frac < .75 ? 'warn' : 'bad'));
-  return `<div class="row"><span class="lbl">${esc(label)}</span><div class="bar ${cls}"><i style="width:${(frac*100).toFixed(0)}%"></i></div><span class="v">${esc(text)}</span></div>`;
+  const cls = goodHigh === null ? '' : (goodHigh ? (frac > .5 ? '' : frac > .25 ? 'warn' : 'bad') : (frac < .5 ? '' : frac < .75 ? 'warn' : 'bad'));
+  return `<div class="meter"><span>${esc(label)}</span><div class="xp ${cls}"><i style="width:${(frac*100).toFixed(0)}%"></i></div><span class="v">${esc(text)}</span></div>`;
 }
 function spark(id, pts, color) {
   const v = pts.filter(p => p[1] != null);
@@ -113,64 +285,187 @@ function spark(id, pts, color) {
   const t0 = v[0][0], t1 = v[v.length-1][0] || t0 + 1;
   let lo = Math.min(...v.map(p => p[1])), hi = Math.max(...v.map(p => p[1]));
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
-  const d = v.map((p,i) => `${i?'L':'M'}${((p[0]-t0)/(t1-t0||1)*300).toFixed(1)},${(50-(p[1]-lo)/(hi-lo)*46).toFixed(1)}`).join('');
-  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  const d = v.map((p,i) => `${i?'L':'M'}${((p[0]-t0)/(t1-t0||1)*300).toFixed(1)},${(52-(p[1]-lo)/(hi-lo)*48).toFixed(1)}`).join('');
+  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="miter"/>`;
   return [lo, hi, v[v.length-1][1]];
 }
 function ago(s) { s = Math.max(0, Math.round(s)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s/60) + ' min ago' : (s/3600).toFixed(1) + ' h ago'; }
 function dur(s) { const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), mi = Math.floor(s%3600/60); return (d ? d+'d ' : '') + h + 'h ' + mi + 'm'; }
 const fmtGB = b => b == null ? '–' : (b/1e9 >= 1000 ? (b/1e12).toFixed(1)+' TB' : (b/1e9).toFixed(0)+' GB');
+function toast(title, text, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = `<b>${esc(title)}</b>${esc(text)}`; $('toasts').prepend(t);
+  setTimeout(() => t.remove(), err ? 7000 : 4500);
+  while ($('toasts').children.length > 4) $('toasts').lastChild.remove();
+}
 
-async function api(path) {
-  const r = await fetch(path, { headers: { 'X-API-Key': KEY }, cache: 'no-store' });
-  if (r.status === 401) { localStorage.removeItem('nucKey'); KEY = ''; show(); throw new Error('bad key'); }
-  if (!r.ok) throw new Error(path + ' ' + r.status);
+async function api(path, opts = {}, key = KEY) {
+  const r = await fetch(path, { ...opts, headers: { 'X-API-Key': key, ...(opts.body ? { 'content-type': 'application/json' } : {}) }, cache: 'no-store' });
+  if (r.status === 401 && key === KEY) { store.set('nucKey', ''); KEY = ''; show(); throw new Error('bad key'); }
+  if (!r.ok) { let msg = path + ' ' + r.status; try { msg = (await r.json()).description || msg; } catch {} const e = new Error(msg); e.status = r.status; throw e; }
   return r;
 }
 function show() { $('gate').hidden = !!KEY; $('app').hidden = !KEY; }
 
+// ---------- controls ----------
+async function checkControl() {
+  const k = CKEY || KEY;
+  try { await api('/nuc/control', {}, k); canControl = true; if (!CKEY) CKEY = KEY; }
+  catch (e) { canControl = false; if (CKEY && e.status === 401) { store.set('nucControlKey', ''); CKEY = ''; } }
+  $('locked').hidden = canControl; $('ctl').hidden = !canControl;
+  $('send').disabled = $('msg').disabled = !canControl;
+  $('msg').placeholder = canControl ? 'Say something…' : 'Unlock controls to chat';
+}
+async function command(body, { label, quiet } = {}) {
+  if (!canControl) return null;
+  let id;
+  try { id = (await (await api('/nuc/control', { method: 'POST', body: JSON.stringify(body) }, CKEY)).json()).id; }
+  catch (e) { toast('Could not send', e.message, true); return null; }
+  if (!quiet) toast(label || 'Sent', 'Waiting for the NUC…');
+  const until = Date.now() + (body.op === 'chat' ? 110000 : 40000);
+  while (Date.now() < until) {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const s = await (await api('/nuc/control/' + id, {}, CKEY)).json();
+      if (s.status === 'done' || s.status === 'expired') {
+        const r = s.result || {};
+        if (!r.ok && !quiet) toast(label || 'Command', r.error || 'did not work', true);
+        setTimeout(tick, 2500);
+        return r;
+      }
+    } catch {}
+  }
+  toast(label || 'Command', 'no answer yet — the NUC may be busy', true);
+  return null;
+}
+$('cgo').onclick = async () => {
+  const k = $('ckey').value.trim(); if (!k) return;
+  try { await api('/nuc/control', {}, k); CKEY = k; store.set('nucControlKey', k); $('cerr').textContent = ''; await checkControl(); toast('Controls unlocked', 'You can steer Fennel now.'); }
+  catch { $('cerr').textContent = 'That key can\'t control the NUC.'; }
+};
+$('hotbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const p = PLACES.find(x => x[0] === b.dataset.act);
+  document.querySelectorAll('.slot').forEach(s => s.classList.toggle('sel', s === b));
+  command({ op: 'send_to', activity: b.dataset.act }, { label: 'Sending Fennel → ' + p[2] }).then(r => r?.ok && toast('On the way', 'Fennel is heading to the ' + p[2].toLowerCase() + '.'));
+});
+document.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', () => {
+  const op = b.dataset.op, labels = { pet: 'Petting Fennel', think_now: 'Asking Fennel to think', pause: 'Pausing the mind', resume: 'Resuming the mind', stop_activity: 'Stopping' };
+  command({ op }, { label: labels[op] }).then(r => r?.ok && op === 'pet' && toast('Fennel', '*happy fox noises*'));
+}));
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  command({ op: 'screen', mode: b.dataset.mode }, { label: 'Switching screen → ' + b.textContent });
+});
+$('estop').onclick = () => {
+  if (latest?.fox?.emergency) return command({ op: 'clear_emergency' }, { label: 'Clearing emergency stop' });
+  if (confirm('Emergency stop: halts Fennel\'s computer use and pauses its mind. Continue?')) command({ op: 'emergency_stop' }, { label: 'EMERGENCY STOP' });
+};
+$('approvals').addEventListener('click', e => {
+  const b = e.target.closest('[data-appr]'); if (!b) return;
+  command({ op: b.dataset.appr, id: b.dataset.id }, { label: b.dataset.appr === 'approve' ? 'Approving' : 'Denying' });
+});
+
+// ---------- chat ----------
+let chatLocal = [];          // messages sent from here that the next report doesn't include yet
+function renderChat(msgs) {
+  const all = [...(msgs || [])];
+  for (const l of chatLocal) if (!all.some(m => m.role === l.role && m.text === l.text)) all.push(l);
+  const el = $('chat'), atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
+  el.innerHTML = all.length ? all.map(m => m.role === 'sys' ? `<p class="sys">${esc(m.text)}</p>`
+    : `<p class="${m.role === 'human' ? 'me' : 'fox'}"><b>&lt;${m.role === 'human' ? 'You' : 'Fennel'}&gt;</b> ${esc(m.text)}</p>`).join('')
+    : '<p class="sys">No messages yet. Say hi!</p>';
+  if (atBottom || all.length !== renderChat.n) el.scrollTop = el.scrollHeight;
+  renderChat.n = all.length;
+}
+$('chatform').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('msg').value.trim(); if (!text || !canControl) return;
+  $('msg').value = ''; $('send').disabled = true;
+  chatLocal.push({ role: 'human', text }, { role: 'sys', text: 'Fennel is thinking…' });
+  renderChat(latest?.fox?.chat);
+  const r = await command({ op: 'chat', text }, { quiet: true });
+  chatLocal = chatLocal.filter(m => m.role !== 'sys');
+  if (r?.reply) chatLocal.push({ role: 'fox', text: r.reply });
+  else chatLocal.push({ role: 'sys', text: r?.error ? 'Fennel didn\'t answer: ' + r.error : 'No answer (the NUC may be offline).' });
+  chatLocal = chatLocal.slice(-6);
+  renderChat(latest?.fox?.chat); $('send').disabled = false; $('msg').focus();
+};
+
+// ---------- data ----------
 async function tick() {
   try {
     const d = await (await api('/nuc/data')).json();
+    latest = d.latest;
     const L = d.latest, S = L.system || {}, F = L.fox || null, age = d.now - L.received;
     $('dot').className = 'dot ' + (age < 120 ? 'ok' : 'bad');
     $('age').textContent = 'updated ' + ago(age);
-    $('cpu').textContent = S.cpu_temp_c != null ? S.cpu_temp_c.toFixed(0) + '°' : '–';
-    $('load').textContent = S.load ? S.load[0].toFixed(2) : '–';
-    $('mem').textContent = S.mem_pct != null ? S.mem_pct.toFixed(0) + '%' : '–';
+
+    // room sensor
     const P = L.pico || {};
-    $('ptemp').textContent = P.temp_c != null ? P.temp_c.toFixed(1) + '°' : '–';
+    $('ptemp').textContent = P.temp_c != null ? P.temp_c.toFixed(1) + '°C' : '–';
     $('phum').textContent = P.humidity_pct != null ? P.humidity_pct.toFixed(0) + '%' : '–';
     $('ppres').textContent = P.pressure_hpa != null ? P.pressure_hpa.toFixed(0) : '–';
-    $('pnote').textContent = P.error ? 'Pico unreadable: ' + P.error : (P.chip_temp_c != null ? 'Pico chip ' + P.chip_temp_c.toFixed(1) + '°C' : '');
-    const cores = S.cores || 8;
-    let b = '';
-    if (S.cpu_temp_c != null) b += bar('CPU temp', S.cpu_temp_c/100, S.cpu_temp_c.toFixed(0)+'°', false);
-    if (S.load) b += bar('Load', S.load[0]/cores, S.load[0].toFixed(1), false);
-    if (S.mem_pct != null) b += bar('Memory', S.mem_pct/100, S.mem_pct.toFixed(0)+'%', false);
-    (S.disks || []).forEach(k => b += bar(k.name, k.used/k.total, (k.used/k.total*100).toFixed(0)+'%', false));
-    $('bars').innerHTML = b;
-    const kv = [['Uptime', S.uptime_s != null ? dur(S.uptime_s) : '–'], ['Other temps', (S.temps || []).map(t => t.name + ' ' + t.c.toFixed(0) + '°').join(' · ') || '–'],
-      ['Mem used', S.mem_used_mb != null ? (S.mem_used_mb/1024).toFixed(1) + ' / ' + (S.mem_total_mb/1024).toFixed(1) + ' GB' : '–'],
-      ['Tailscale IP', S.tailscale_ip || '–'], ['LAN IP', S.lan_ip || '–'], ['Wi-Fi signal', S.wifi_dbm != null ? S.wifi_dbm + ' dBm' : '–'],
-      ['Disk free', (S.disks || []).map(k => k.name + ' ' + fmtGB(k.total-k.used)).join(' · ') || '–']];
-    $('kv').innerHTML = kv.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-    $('screenmode').textContent = L.display_mode ? 'Screen mode: ' + L.display_mode : '';
+    $('pchip').textContent = P.chip_temp_c != null ? P.chip_temp_c.toFixed(0) + '°' : '–';
+    const fe = F?.feels || {};
+    $('pfeel').textContent = [fe.room && 'feels ' + fe.room, fe.air && 'air ' + fe.air].filter(Boolean).join(' · ') || ' ';
+    $('pnote').textContent = P.error ? 'Pico unreadable: ' + P.error : '';
 
+    // F3
+    const cores = S.cores || 8, load = S.load ? S.load[0] : null;
+    const f3 = [
+      [`jerry-nuc (${esc(L.host || 'nuc')})`, 'w'],
+      [`CPU: ${S.cpu_temp_c != null ? S.cpu_temp_c.toFixed(0) + '°C' : '–'}  Load: ${load != null ? load.toFixed(2) + ' / ' + cores : '–'}`, S.cpu_temp_c >= 80 ? 'r' : ''],
+      [`Mem: ${S.mem_used_mb != null ? (S.mem_used_mb/1024).toFixed(1) + ' / ' + (S.mem_total_mb/1024).toFixed(1) + ' GB' : '–'} (${S.mem_pct != null ? S.mem_pct.toFixed(0) : '–'}%)`, ''],
+      [`Uptime: ${S.uptime_s != null ? dur(S.uptime_s) : '–'}`, ''],
+      [`Disk free: ${(S.disks || []).map(k => k.name + ' ' + fmtGB(k.total-k.used)).join(', ') || '–'}`, ''],
+      [`LAN: ${S.lan_ip || '–'}  TS: ${S.tailscale_ip || '–'}`, ''],
+      [`Wi-Fi: ${S.wifi_dbm != null ? S.wifi_dbm + ' dBm' : '–'}`, ''],
+      [`Other temps: ${(S.temps || []).map(t => t.name.replace(/_/g,' ') + ' ' + t.c.toFixed(0) + '°').join(', ') || '–'}`, ''],
+      [fe.my_computer ? `Fennel says: my computer is ${fe.my_computer}` : 'Biome: Cozy Den', 'y'],
+    ];
+    $('f3').innerHTML = f3.map(([t, c]) => `<p class="${c}">${t.startsWith('jerry-nuc') ? t : esc(t)}</p>`).join('');
+    let b = '';
+    if (S.cpu_temp_c != null) b += meter('CPU temp', S.cpu_temp_c/100, S.cpu_temp_c.toFixed(0)+'°', false);
+    if (load != null) b += meter('Load', load/cores, load.toFixed(1), false);
+    if (S.mem_pct != null) b += meter('Memory', S.mem_pct/100, S.mem_pct.toFixed(0)+'%', false);
+    (S.disks || []).forEach(k => b += meter(k.name, k.used/k.total, (k.used/k.total*100).toFixed(0)+'%', false));
+    $('bars').innerHTML = b;
+
+    // screen
+    const mode = L.display_mode || 'relax';
+    $('screenmode').textContent = 'Screen: ' + ({ relax: 'Fox room', study: 'Study', btop: 'btop' }[mode] || mode);
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === mode));
+
+    // Fennel
     if (F) {
       $('status').textContent = F.activity || F.status || '…';
       $('thought').textContent = F.thought ? '“' + F.thought + '”' : '';
-      const chips = [];
-      (F.dominant || []).forEach(e => chips.push(`<span class="chip">${esc(e)}</span>`));
-      if (F.health) Object.entries(F.health).forEach(([k,v]) => chips.push(`<span class="chip ${v === 'ok' ? 'ok' : 'bad'}">${esc(k)}: ${esc(v)}</span>`));
-      if (F.budget_remaining != null) chips.push(`<span class="chip">budget left $${esc(F.budget_remaining.toFixed(2))}</span>`);
-      $('chips').innerHTML = chips.join('');
+      $('foxstate').textContent = F.emergency ? 'EMERGENCY STOP' : F.paused ? 'mind paused' : (F.status || '');
+      const tags = [];
+      (F.dominant || []).forEach(e => tags.push(`<span class="tag">${esc(e)}</span>`));
+      if (F.health) Object.entries(F.health).forEach(([k,v]) => tags.push(`<span class="tag ${v === 'ok' ? 'ok' : 'bad'}">${esc(k)}</span>`));
+      if (F.budget_remaining != null) tags.push(`<span class="tag gold">$${esc(F.budget_remaining.toFixed(2))} CAD left</span>`);
+      $('tags').innerHTML = tags.join('');
       const n = F.needs || {};
-      $('needs').innerHTML = NEEDS.filter(x => n[x[0]] != null).map(([k,l,good]) => bar(l, n[k], (n[k]*100).toFixed(0)+'%', !!good)).join('');
-    } else { $('status').textContent = 'Fox server unreachable'; $('needs').innerHTML = ''; }
+      icons('hearts', 'Energy', n.energy, HEART);
+      icons('bubbles', 'Clean', n.hygiene, BUBBLE);
+      $('needs').innerHTML = NEEDS.filter(x => n[x[0]] != null).map(([k,l,good]) => meter(l, n[k], (n[k]*100).toFixed(0)+'%', !!good)).join('');
+      document.querySelectorAll('.slot').forEach(s => s.classList.toggle('sel', s.dataset.act === F.activity_key));
+      const pb = $('pausebtn'); pb.dataset.op = F.paused ? 'resume' : 'pause'; pb.textContent = F.paused ? 'Resume mind' : 'Pause mind';
+      $('estop').textContent = F.emergency ? 'Clear e-stop' : 'Emergency stop';
+      $('estop').className = 'btn ' + (F.emergency ? 'green' : 'red');
+      $('approvals').innerHTML = (F.approvals || []).map(a => `<div class="approval"><b>Fennel asks to use ${esc(a.tool)}</b><div>${esc(a.reason)}</div>
+        <div class="row-btns"><button class="btn green" data-appr="approve" data-id="${esc(a.id)}">Approve</button><button class="btn red" data-appr="deny" data-id="${esc(a.id)}">Deny</button></div></div>`).join('');
+      renderChat(F.chat);
+      $('ctlnote').textContent = '';
+    } else {
+      $('status').textContent = 'Fennel\'s server is unreachable'; $('needs').innerHTML = ''; $('hearts').innerHTML = ''; $('bubbles').innerHTML = '';
+      $('ctlnote').textContent = 'fox offline';
+    }
 
     const h = d.history;
-    const a = spark('sp1', h.map(p => [p[0], p[1]]), '#ff9a4d'), b2 = spark('sp2', h.map(p => [p[0], p[2]]), '#5ac8fa'), c = spark('sp3', h.map(p => [p[0], p[3]]), '#b28dff');
+    const a = spark('sp1', h.map(p => [p[0], p[1]]), '#ffaa00'), b2 = spark('sp2', h.map(p => [p[0], p[2]]), '#55ffff'), c = spark('sp3', h.map(p => [p[0], p[3]]), '#7efc20');
     if (a) $('s1').textContent = `${a[0].toFixed(0)}–${a[1].toFixed(0)} · now ${a[2].toFixed(0)}`;
     if (b2) $('s2').textContent = `${b2[0].toFixed(1)}–${b2[1].toFixed(1)} · now ${b2[2].toFixed(1)}`;
     if (c) $('s3').textContent = `${c[0].toFixed(0)}–${c[1].toFixed(0)} · now ${c[2].toFixed(0)}`;
@@ -182,9 +477,11 @@ async function tick() {
     }
   } catch (e) { if (KEY) { $('dot').className = 'dot bad'; $('age').textContent = e.message === 'bad key' ? '' : 'offline: ' + e.message; } }
 }
-$('go').onclick = () => { KEY = $('key').value.trim(); if (KEY) { localStorage.setItem('nucKey', KEY); show(); tick(); } };
+$('go').onclick = () => { KEY = $('key').value.trim(); if (KEY) { store.set('nucKey', KEY); show(); start(); } };
 $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
-show(); if (KEY) tick();
+$('ckey').addEventListener('keydown', e => { if (e.key === 'Enter') $('cgo').click(); });
+function start() { tick(); checkControl(); }
+show(); if (KEY) start();
 setInterval(() => { if (KEY && !document.hidden) tick(); }, 10000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY) tick(); });
 </script>
