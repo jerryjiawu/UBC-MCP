@@ -204,6 +204,11 @@ def nuc_report():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         abort(400, description="Expected a JSON object.")
+    hist = data.pop("history", None)
+    if isinstance(hist, list) and not _nuc_hist:  # server restarted: the NUC re-seeds the graphs
+        for row in hist[-240:]:
+            if isinstance(row, list) and len(row) == 4:
+                _nuc_hist.append(row)
     data["received"] = time.time()
     _nuc["latest"] = data
     sysd = data.get("system") or {}
