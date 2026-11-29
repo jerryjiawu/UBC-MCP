@@ -123,6 +123,37 @@
   .toast.err b { color:#ff5555; }
   @keyframes slide { from { transform:translateX(110%); } to { transform:none; } }
 
+  /* wallet */
+  .wallet { display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+  .emerald { width:48px; height:48px; image-rendering:pixelated; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35)); }
+  .bal { font-size:40px; color:#1f6b33; line-height:1; text-shadow:2px 2px 0 rgba(255,255,255,.6); }
+  .give { display:flex; gap:6px; flex-wrap:wrap; }
+  .give input { flex:1; min-width:70px; font:inherit; font-size:20px; padding:6px 8px; color:#fff; background:#000; border:3px solid #a0a0a0; border-radius:0; }
+  .give input:focus { border-color:#fff; outline:none; }
+  .ledger { font-size:18px; max-height:180px; overflow:auto; margin-top:4px; }
+  .ledger div { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed #9a9a9a; padding:2px 0; }
+  .plus { color:#1f6b33; } .minus { color:#9b2a22; }
+  .req { border:3px solid #000; background:#e8d8a8; color:#3b2a10; padding:8px; margin-bottom:8px; }
+  .req .price { float:right; font-size:24px; color:#1f6b33; }
+  .req .url { font-size:16px; word-break:break-all; color:#5a4a20; }
+  .req input { width:100%; font:inherit; font-size:18px; margin:6px 0; padding:4px 6px; border:2px solid #000; }
+
+  /* gallery */
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
+  .tile { background:#6b4a2b; border:3px solid #000; box-shadow:inset 3px 3px 0 #a0754a, inset -3px -3px 0 #3d2914; padding:8px; cursor:pointer;
+    color:#fff; font:inherit; text-align:center; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .tile:hover, .tile:focus-visible { outline:3px solid #fff; outline-offset:-1px; }
+  .thumb { aspect-ratio:1; background:#f4ecd8; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:44px; }
+  .thumb img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+  .tile .nm { font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:2px 2px 0 #3f3f3f; }
+  .tile .tip { font-size:15px; color:#ffd75e; }
+  #viewer { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:8; display:flex; align-items:center; justify-content:center; padding:12px; }
+  #viewer .panel { width:min(900px,100%); max-height:calc(100vh - 24px); display:flex; flex-direction:column; }
+  #vbody { flex:1; min-height:0; overflow:auto; background:#f4ecd8; border:3px solid #000; display:flex; align-items:center; justify-content:center; }
+  #vbody img { max-width:100%; max-height:70vh; image-rendering:pixelated; }
+  #vbody iframe { width:100%; height:70vh; border:0; background:#fff; }
+  #vbody pre { margin:0; padding:10px; width:100%; align-self:stretch; white-space:pre-wrap; word-break:break-word; color:#222; font:17px/1.3 ui-monospace, monospace; }
+
   /* key gate */
   #gate { max-width:420px; margin:16vh auto; text-align:center; }
   #gate .panel { text-align:left; }
@@ -136,6 +167,19 @@
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="panel">
+    <h2><span id="vtitle">file</span> <span class="r" id="vmeta"></span></h2>
+    <div id="vbody"></div>
+    <div class="row-btns" style="margin-top:10px" id="vbtns">
+      <button class="btn green" data-tip="0.25">Tip $0.25</button>
+      <button class="btn green" data-tip="1">Tip $1</button>
+      <button class="btn green" data-tip="5">Tip $5</button>
+      <button class="btn" id="vdl">Download</button>
+      <button class="btn" id="vclose">Close</button>
+    </div>
+  </div>
+</div>
 
 <div id="gate" hidden>
   <h1 class="shadow">jerry-nuc</h1>
@@ -211,6 +255,33 @@
         </div>
         <div id="approvals" style="margin-top:12px"></div>
       </div>
+    </section>
+
+    <!-- creations -->
+    <section class="panel wide">
+      <h2>Fennel's creations <span class="r" id="filecount"></span></h2>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <!-- wallet -->
+    <section class="panel" id="walletp">
+      <h2>Fennel's wallet <span class="r" id="wallnote"></span></h2>
+      <div class="wallet">
+        <svg class="emerald" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b4d23" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#17dd62" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#a8ffcb" d="M2 2h2v1H3v1H2z"/><path fill="#0e9a43" d="M5 4h1v2H4V5h1z"/></svg>
+        <div><div class="bal" id="balance">–</div><div class="muted" id="avail">&nbsp;</div></div>
+      </div>
+      <div id="purchases"></div>
+      <form id="giveform" class="give">
+        <input id="gamt" type="number" min="0.01" max="500" step="0.01" placeholder="$" aria-label="Amount in CAD" required>
+        <input id="gnote" maxlength="140" placeholder="note (optional)" aria-label="Note">
+        <button class="btn green">Give</button>
+      </form>
+      <div class="give" style="margin-top:6px">
+        <span class="muted" style="align-self:center">Weekly allowance</span>
+        <input id="allow" type="number" min="0" max="100" step="0.5" placeholder="$/week" aria-label="Weekly allowance in CAD">
+        <button class="btn" id="setallow">Set</button>
+      </div>
+      <details style="margin-top:8px"><summary class="muted">History</summary><div id="ledger" class="ledger"></div></details>
     </section>
 
     <!-- room sensor -->
@@ -392,6 +463,123 @@ $('chatform').onsubmit = async e => {
   renderChat(latest?.fox?.chat); $('send').disabled = false; $('msg').focus();
 };
 
+// ---------- wallet ----------
+const money = v => v == null ? '–' : '$' + Number(v).toFixed(2);
+const when = ts => ts ? new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+let tipsByFile = {};
+function renderBank(B) {
+  if (!B) { $('balance').textContent = '–'; return; }
+  $('balance').textContent = money(B.balance);
+  $('avail').textContent = B.available !== B.balance ? `${money(B.available)} free to spend (rest is waiting on requests)` : 'CAD · Fennel can ask you to buy things with this';
+  const al = B.allowance || {};
+  $('wallnote').textContent = al.amount > 0 ? `allowance ${money(al.amount)}/week` : '';
+  if (document.activeElement !== $('allow')) $('allow').value = al.amount > 0 ? al.amount : '';
+  const req = (B.pending || []).map(p => `<div class="req"><span class="price">${money(p.price_cad)}</span><b>Fennel wants: ${esc(p.item)}</b>
+      <div>${esc(p.reason || '')}</div>${p.url ? `<div class="url">${esc(p.url)}</div>` : ''}
+      <input data-note="${esc(p.id)}" maxlength="140" placeholder="say something back (optional)" aria-label="Note to Fennel">
+      <div class="row-btns"><button class="btn green" data-buy="${esc(p.id)}" data-yes="1">Yes, I'll buy it</button><button class="btn red" data-buy="${esc(p.id)}">Not now</button></div></div>`);
+  const toBuy = (B.purchases || []).filter(p => p.status === 'approved').map(p => `<div class="req" style="background:#cfe8c4"><span class="price">${money(p.price_cad)}</span>
+      <b>To buy: ${esc(p.item)}</b>${p.url ? `<div class="url">${esc(p.url)}</div>` : ''}
+      <div class="row-btns" style="margin-top:6px"><button class="btn" data-bought="${esc(p.id)}">I bought it</button></div></div>`);
+  $('purchases').innerHTML = req.join('') + toBuy.join('');
+  const rows = (B.recent || []).map(r => `<div><span>${esc(when(r.ts))} · ${esc(r.kind)}${r.note ? ' · ' + esc(r.note) : ''}${r.ref && r.kind === 'tip' ? ' · ' + esc(r.ref.split('/').pop()) : ''}</span>
+      <span class="${r.amount_cad >= 0 ? 'plus' : 'minus'}">${r.amount_cad >= 0 ? '+' : ''}${money(r.amount_cad).replace('$-', '-$')}</span></div>`);
+  $('ledger').innerHTML = rows.join('') || '<div class="muted">No money yet.</div>';
+  tipsByFile = {};
+  for (const r of B.recent || []) if (r.kind === 'tip' && r.ref) tipsByFile[r.ref] = (tipsByFile[r.ref] || 0) + r.amount_cad;
+  document.querySelectorAll('#walletp button, #walletp input').forEach(el => { el.disabled = !canControl; });
+}
+$('purchases').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy],[data-bought]'); if (!b) return;
+  if (b.dataset.bought) return command({ op: 'purchase_bought', id: b.dataset.bought }, { label: 'Marking as bought' });
+  const note = document.querySelector(`[data-note="${CSS.escape(b.dataset.buy)}"]`)?.value || '';
+  command({ op: 'purchase', id: b.dataset.buy, approve: !!b.dataset.yes, note }, { label: b.dataset.yes ? 'Approving purchase' : 'Declining' })
+    .then(r => r?.ok && toast('Wallet', b.dataset.yes ? 'Approved. Remember to actually buy it!' : 'Declined.'));
+});
+$('giveform').onsubmit = e => {
+  e.preventDefault();
+  const amount = Number($('gamt').value); if (!(amount > 0)) return;
+  command({ op: 'give_money', amount, kind: 'gift', note: $('gnote').value }, { label: `Giving Fennel ${money(amount)}` })
+    .then(r => { if (r?.ok) { toast('Wallet', `Fennel now has ${money(r.balance)}`); $('gamt').value = ''; $('gnote').value = ''; } });
+};
+$('setallow').onclick = () => {
+  const amount = Number($('allow').value || 0);
+  command({ op: 'set_allowance', amount, weekday: 1 }, { label: amount ? `Allowance → ${money(amount)} every Monday` : 'Turning allowance off' });
+};
+
+// ---------- creations ----------
+const ICON = { html: '🌐', htm: '🌐', md: '📜', txt: '📜', py: '🐍', js: '⚙️', css: '🎨', json: '🧾' };
+const ext = p => p.split('.').pop().toLowerCase();
+const fileCache = new Map();          // sha -> text
+let files = [], viewing = null;
+async function fileText(f) {
+  if (fileCache.has(f.sha)) return fileCache.get(f.sha);
+  const t = await (await api('/nuc/files/content?path=' + encodeURIComponent(f.path))).text();
+  fileCache.set(f.sha, t); return t;
+}
+const svgUrl = text => URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));   // <img> never runs SVG scripts
+async function loadFiles() {
+  try { files = (await (await api('/nuc/files')).json()).files; } catch { return; }
+  $('filecount').textContent = files.length ? `${files.length} file${files.length === 1 ? '' : 's'}` : '';
+  const g = $('gallery');
+  if (!files.length) { g.innerHTML = '<div class="muted">Nothing synced yet — Fennel\'s files appear here within a minute.</div>'; return; }
+  const sig = files.map(f => f.path + f.sha + f.stored + (tipsByFile[f.path] || '')).join('|');
+  if (g.dataset.sig === sig) return; g.dataset.sig = sig;
+  g.innerHTML = files.map((f, i) => `<button class="tile" data-i="${i}" title="${esc(f.path)}"><div class="thumb" id="th${i}">${ext(f.path) === 'svg' ? '' : (ICON[ext(f.path)] || '📄')}</div>
+    <div class="nm">${esc(f.path.split('/').pop())}</div><div class="tip">${tipsByFile[f.path] ? '★ tipped ' + money(tipsByFile[f.path]) : esc(f.path.split('/')[0])}</div></button>`).join('');
+  files.slice(0, 60).forEach(async (f, i) => {
+    if (ext(f.path) !== 'svg' || !f.stored) return;
+    try { const img = new Image(); img.alt = ''; img.src = svgUrl(await fileText(f)); $('th' + i).replaceChildren(img); } catch {}
+  });
+}
+$('gallery').addEventListener('click', e => { const t = e.target.closest('[data-i]'); if (t) openFile(files[+t.dataset.i]); });
+async function openFile(f) {
+  viewing = f; $('viewer').hidden = false;
+  $('vtitle').textContent = f.path; $('vmeta').textContent = `${(f.size / 1024).toFixed(1)} KB · ${when(f.mtime * 1000)}`;
+  const body = $('vbody'); body.innerHTML = '<pre>Loading…</pre>';
+  document.querySelectorAll('#vbtns [data-tip]').forEach(b => { b.disabled = !canControl; });
+  try {
+    const text = await fileText(f), x = ext(f.path);
+    if (x === 'svg') { const img = new Image(); img.alt = f.path; img.src = svgUrl(text); body.replaceChildren(img); }
+    else if (x === 'html' || x === 'htm') {
+      const fr = document.createElement('iframe');
+      fr.setAttribute('sandbox', 'allow-scripts');               // opaque origin: no access to this page or its keys
+      fr.setAttribute('referrerpolicy', 'no-referrer'); fr.title = f.path; fr.srcdoc = await inlineRefs(text, f.path); body.replaceChildren(fr);
+    } else { const pre = document.createElement('pre'); pre.textContent = text; body.replaceChildren(pre); }
+  } catch (e) { body.innerHTML = `<pre>Not synced yet (${esc(e.message)}).</pre>`; }
+  $('vclose').focus();
+}
+/** Pages link to Fennel's other files by relative path; srcdoc has no base, so inline the synced ones as data: URLs. */
+async function inlineRefs(html, pagePath) {
+  const dir = pagePath.split('/').slice(0, -1), MIME = { svg: 'image/svg+xml', css: 'text/css', js: 'text/javascript' };
+  const resolve = ref => { const out = [...dir]; for (const seg of ref.split('/')) { if (seg === '..') out.pop(); else if (seg && seg !== '.') out.push(seg); } return out.join('/'); };
+  const refs = [...new Set([...html.matchAll(/\b(?:src|href)\s*=\s*["']([^"':#?]+\.(?:svg|css|js))["']/gi)].map(m => m[1]))];
+  for (const ref of refs) {
+    const fromRoot = ref.replace(/^(\.\.?\/)+/, '');                 // Fennel sometimes writes paths from the workspace root
+    const f = files.find(x => x.path === resolve(ref) && x.stored) || files.find(x => x.path === fromRoot && x.stored); if (!f) continue;
+    try {
+      const b64 = btoa(unescape(encodeURIComponent(await fileText(f))));
+      html = html.split(ref).join(`data:${MIME[ext(ref)]};base64,${b64}`);
+    } catch {}
+  }
+  return html;
+}
+function closeViewer() { $('viewer').hidden = true; $('vbody').innerHTML = ''; viewing = null; }
+$('vclose').onclick = closeViewer;
+$('viewer').addEventListener('click', e => { if (e.target.id === 'viewer') closeViewer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('viewer').hidden) closeViewer(); });
+$('vdl').onclick = async () => {
+  if (!viewing) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fileText(viewing)], { type: 'application/octet-stream' }));
+  a.download = viewing.path.split('/').pop(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+document.querySelectorAll('#vbtns [data-tip]').forEach(b => b.addEventListener('click', () => {
+  if (!viewing) return;
+  const amount = Number(b.dataset.tip), name = viewing.path.split('/').pop();
+  command({ op: 'give_money', amount, kind: 'tip', ref: viewing.path, note: 'for ' + name }, { label: `Tipping ${money(amount)} for ${name}` })
+    .then(r => r?.ok && toast('Wallet', `Fennel earned ${money(amount)}! Balance ${money(r.balance)}`));
+}));
+
 // ---------- data ----------
 async function tick() {
   try {
@@ -458,6 +646,7 @@ async function tick() {
       $('approvals').innerHTML = (F.approvals || []).map(a => `<div class="approval"><b>Fennel asks to use ${esc(a.tool)}</b><div>${esc(a.reason)}</div>
         <div class="row-btns"><button class="btn green" data-appr="approve" data-id="${esc(a.id)}">Approve</button><button class="btn red" data-appr="deny" data-id="${esc(a.id)}">Deny</button></div></div>`).join('');
       renderChat(F.chat);
+      renderBank(F.bank);
       $('ctlnote').textContent = '';
     } else {
       $('status').textContent = 'Fennel\'s server is unreachable'; $('needs').innerHTML = ''; $('hearts').innerHTML = ''; $('bubbles').innerHTML = '';
@@ -480,9 +669,10 @@ async function tick() {
 $('go').onclick = () => { KEY = $('key').value.trim(); if (KEY) { store.set('nucKey', KEY); show(); start(); } };
 $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 $('ckey').addEventListener('keydown', e => { if (e.key === 'Enter') $('cgo').click(); });
-function start() { tick(); checkControl(); }
+function start() { tick(); checkControl().then(() => renderBank(latest?.fox?.bank)); loadFiles(); }
 show(); if (KEY) start();
 setInterval(() => { if (KEY && !document.hidden) tick(); }, 10000);
+setInterval(() => { if (KEY && !document.hidden) loadFiles(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY) tick(); });
 </script>
 </body>

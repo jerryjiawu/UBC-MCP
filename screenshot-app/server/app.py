@@ -291,12 +291,42 @@ def _validate_command(data):
         if data.get("mode") not in ("relax", "study", "btop"):
             abort(400, description="Unknown screen mode.")
         return op, {"mode": data["mode"]}
-    if op in ("approve", "deny"):
-        aid = str(data.get("id", ""))
-        if not 0 < len(aid) <= 64 or not set(aid) <= set("abcdefghijklmnopqrstuvwxyz0123456789-_"):
-            abort(400, description="Bad approval id.")
-        return op, {"id": aid}
+    if op in ("approve", "deny", "purchase_bought"):
+        return op, {"id": _safe_id(data.get("id"))}
+    if op == "purchase":
+        return op, {"id": _safe_id(data.get("id")), "approve": data.get("approve") is True, "note": str(data.get("note") or "")[:140]}
+    if op == "give_money":
+        amount = _money(data.get("amount"), 0.01, 500)
+        kind = data.get("kind", "gift")
+        if kind not in ("gift", "tip", "payment"):
+            abort(400, description="Unknown kind of money.")
+        ref = str(data.get("ref") or "")[:200]
+        if ref and not _FILE_PATH_RE.match(ref):
+            abort(400, description="Bad reference.")
+        return op, {"amount": amount, "kind": kind, "note": str(data.get("note") or "")[:140], "ref": ref}
+    if op == "set_allowance":
+        wd = data.get("weekday", 1)
+        if not isinstance(wd, int) or not 0 <= wd <= 6:
+            abort(400, description="Weekday must be 0-6.")
+        return op, {"amount": _money(data.get("amount"), 0, 100), "weekday": wd}
     abort(400, description="Unknown operation.")
+
+
+def _safe_id(v):
+    v = str(v or "")
+    if not 0 < len(v) <= 64 or not set(v) <= set("abcdefghijklmnopqrstuvwxyz0123456789-_"):
+        abort(400, description="Bad id.")
+    return v
+
+
+def _money(v, lo, hi):
+    try:
+        v = round(float(v), 2)
+    except (TypeError, ValueError):
+        abort(400, description="Amount must be a number.")
+    if not lo <= v <= hi or v != v:
+        abort(400, description=f"Amount must be between {lo} and {hi} CAD.")
+    return v
 
 
 def _expire_commands():
@@ -367,6 +397,85 @@ def nuc_command_result(cid):
     data = request.get_json(silent=True)
     c.update(status="done", result=data if isinstance(data, dict) else {"ok": False, "error": "bad result"})
     return jsonify(status="ok"), 200
+
+
+# --- Fennel's creations ----------------------------------------------------------
+# The NUC posts a manifest of the fox's workspace (path, size, mtime, sha1) and uploads the
+# small text files whose content we don't have yet. The dashboard reads them with the viewer
+# key. Content is always served as text/plain + nosniff + a sandbox CSP: the page renders
+# it itself (SVG as an <img>, HTML in a sandboxed iframe), never as an active document here.
+import re as _re
+_FILE_PATH_RE = _re.compile(r"^(?!/)(?!.*\.\.)(?!.*(^|/)\.)[A-Za-z0-9 _\-./()]{1,200}$")
+_FILE_EXTS = (".svg", ".html", ".htm", ".css", ".js", ".md", ".txt", ".py", ".json")
+MAX_FILE = 300 * 1024
+MAX_FILES_TOTAL = 12 * 1024 * 1024
+_files = {"manifest": [], "content": {}}  # content: path -> (sha, bytes)
+
+
+@app.route("/nuc/files/manifest", methods=["POST"])
+def nuc_files_manifest():
+    _check_auth()
+    data = request.get_json(silent=True) or {}
+    rows = data.get("files")
+    if not isinstance(rows, list) or len(rows) > 1000:
+        abort(400, description="Expected {files: [...]} (at most 1000).")
+    manifest = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        p, sha = str(r.get("path", "")), str(r.get("sha", ""))
+        if not _FILE_PATH_RE.match(p) or not p.lower().endswith(_FILE_EXTS) or not _re.fullmatch(r"[0-9a-f]{40}", sha):
+            continue
+        manifest.append({"path": p, "sha": sha, "size": int(r.get("size") or 0), "mtime": float(r.get("mtime") or 0)})
+    _files["manifest"] = manifest
+    keep = {m["path"] for m in manifest}
+    for p in list(_files["content"]):
+        if p not in keep:
+            del _files["content"][p]
+    need = [m["path"] for m in sorted(manifest, key=lambda m: -m["mtime"])
+            if m["size"] <= MAX_FILE and _files["content"].get(m["path"], (None,))[0] != m["sha"]]
+    return jsonify(need=need[:20]), 200
+
+
+@app.route("/nuc/files/content", methods=["POST"])
+def nuc_files_upload():
+    _check_auth()
+    p, sha = request.args.get("path", ""), request.args.get("sha", "")
+    entry = next((m for m in _files["manifest"] if m["path"] == p and m["sha"] == sha), None)
+    if not entry:
+        abort(409, description="Not in the current manifest.")
+    data = request.get_data()
+    if len(data) > MAX_FILE:
+        abort(413, description="File too large.")
+    import hashlib
+    if hashlib.sha1(data).hexdigest() != sha:
+        abort(400, description="Checksum mismatch.")
+    total = sum(len(v[1]) for k, v in _files["content"].items() if k != p)
+    if total + len(data) > MAX_FILES_TOTAL:
+        abort(507, description="Gallery storage is full.")
+    _files["content"][p] = (sha, data)
+    return jsonify(status="ok"), 200
+
+
+@app.route("/nuc/files", methods=["GET"])
+def nuc_files_list():
+    _check_device_read()
+    items = [{**m, "stored": _files["content"].get(m["path"], (None,))[0] == m["sha"]} for m in _files["manifest"]]
+    resp = jsonify(files=sorted(items, key=lambda m: -m["mtime"]))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/nuc/files/content", methods=["GET"])
+def nuc_files_get():
+    _check_device_read()
+    got = _files["content"].get(request.args.get("path", ""))
+    if not got:
+        abort(404, description="Not synced yet.")
+    resp = Response(got[1], mimetype="text/plain")
+    resp.headers.update({"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                         "Content-Security-Policy": "sandbox; default-src 'none'"})
+    return resp
 
 
 @app.route("/nuc", methods=["GET"])
