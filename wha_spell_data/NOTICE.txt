@@ -1,0 +1,3 @@
+Symbols, example spells and the rendering logic in this folder/wha_spell_mcp.py come from
+https://github.com/DaviAMSilva/wha-spell-maker (GPL-3.0, fan project; Witch Hat Atelier (c) Kamome Shirahama/Kodansha).
+Personal use only. Rendering was re-implemented from src/sketch.ts.

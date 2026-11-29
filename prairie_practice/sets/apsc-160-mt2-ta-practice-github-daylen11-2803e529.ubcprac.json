@@ -1,0 +1,1102 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 TA Practice (GitHub: Daylen1160)",
+  "description": "",
+  "settings": {
+    "time_limit_min": 0,
+    "max_attempts": 0,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "Array Statistics \u2014 sum, average and count",
+      "prompt": "# \ud83d\udfe2 Array Statistics\n\n**Recommended Time:** 5 - 10 min\n\n**Topics:** Branching, Loops, Functions, 1D Array\n\n## Description\nGiven an array of integers `nums`, complete the 3 methods to:\n1.  Calculate the **sum** of all elements in `nums`.\n2.  Calculate the **average** of all elements in `nums`.\n3.  Calculate **how many values are greater than or equal to the average** in `nums`.\n\n## Input / Output\n* **Input:** `nums`, `numsSize`\n* **Output:** In separate methods, return the sum, the average, and the number of elements greater than the average respectively.\n\n## Requirements\n* Implement each method independently and check to make sure the previous method works before moving onto the next with the test cases.\n* Each method builds off the last, so **reuse the previous method**\n\n## Examples\n\n```text\nInput: [1, 2, 3, 4, 5], 5\nOutput:\n15\n3\n3\nExplanation: 1 + 2 + 3 + 4 + 5 = 15. The average of those values is 3. 3, 4, and 5 are greater than or equal to 3, so we return 3.\n```\n\n\n\n## Local autograder conventions\nImplement all THREE original functions in this one exercise. Nonempty nums has 1..40 integers in -1000..1000. Reuse calculateSum in calculateAverage, and calculateAverage in calculateAboveOrEqualsAverage. The third result counts >= average (the source I/O bullet shortens this to >, but the requirements, example and TA reference use >=). The driver reads n then n values and prints the three results, average to 10 decimal places. Do not modify nums.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Easy/ArrayStatistics\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Array Statistics Template\n * @author Daylen Chun\n */\n\nint calculateSum(int nums[], int numsSize);\ndouble calculateAverage(int nums[], int numsSize);\nint calculateAboveOrEqualsAverage(int nums[], int numsSize);\n\n/**\n * @brief Calculate the sum of integers in an array\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The sum of all integers in the array\n */\nint calculateSum(int nums[], int numsSize) {\n    // TODO: Implement this function\n}\n\n/**\n * @brief Calculate the average of integers in an array\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The average of all integers in the array\n */\ndouble calculateAverage(int nums[], int numsSize) {\n    // TODO: Implement this function\n}\n\n/**\n * @brief Count elements at or above the average\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The number of elements greater than or equal to the average\n */\nint calculateAboveOrEqualsAverage(int nums[], int numsSize) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\nint main(void) {\n    int n, nums[40];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i=0;i<n;i++) scanf(\"%d\", &nums[i]);\n    printf(\"%d\\n%.10f\\n%d\\n\", calculateSum(nums,n), calculateAverage(nums,n), calculateAboveOrEqualsAverage(nums,n));\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Array Statistics Solution\n * @author Daylen Chun\n */\n\nint calculateSum(int nums[], int numsSize);\ndouble calculateAverage(int nums[], int numsSize);\nint calculateAboveOrEqualsAverage(int nums[], int numsSize);\n\n/**\n * @brief Calculate the sum of integers in an array\n *\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The sum of all integers in the array\n */\nint calculateSum(int nums[], int numsSize) {\n    int total = 0;\n    for (int i = 0; i < numsSize; i++) {\n        total += nums[i];\n    }\n    return total;\n}\n\n/**\n * @brief Calculate the average of integers in an array\n *\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The average of all integers in the array\n */\ndouble calculateAverage(int nums[], int numsSize) {\n    int total = calculateSum(nums, numsSize);\n    return (double) total / numsSize;\n}\n\n/**\n * @brief Count elements at or above the average\n *\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @return The number of elements greater than or equal to the average\n */\nint calculateAboveOrEqualsAverage(int nums[], int numsSize) {\n    double average = calculateAverage(nums, numsSize);\n    int aboveAverage = 0;\n    for (int i = 0; i < numsSize; i++) {\n        if (nums[i] >= average) {\n            aboveAverage++;\n        }\n    }\n    return aboveAverage;\n}\n#include <stdio.h>\nint main(void) {\n    int n, nums[40];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i=0;i<n;i++) scanf(\"%d\", &nums[i]);\n    printf(\"%d\\n%.10f\\n%d\\n\", calculateSum(nums,n), calculateAverage(nums,n), calculateAboveOrEqualsAverage(nums,n));\n    return 0;\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "calculateSum",
+          "calculateAverage",
+          "calculateAboveOrEqualsAverage"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            10,
+            -5,
+            0,
+            2,
+            -1
+          ]
+        ],
+        [
+          [
+            42
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        [
+          [
+            -1,
+            -2
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "inputs": {
+        "nums": "list[int(-1000..1000)](1..40)"
+      },
+      "kind": "program",
+      "stdin": "{len:nums}\n{nums}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "3\n-695 -884 -910\n",
+          "stdout": "-2489\n-829.6666666667\n1\n"
+        },
+        {
+          "stdin": "15\n-694 -341 -674 389 364 492 955 -526 -328 -550 -908 277 901 906 -432\n",
+          "stdout": "-169\n-11.2666666667\n7\n"
+        }
+      ]
+    },
+    {
+      "title": "Two Sum \u2014 smallest index sum",
+      "prompt": "# \ud83d\udfe2 Two Sum\n\n**Recommended Time:** 5-10 min \n\n**Topics:** Branching, Loops, Functions, 1D Array\n\n## Description\nGiven an array of integers `nums` and an integer `target`, return the sum of the **two indices** of the two numbers such that they add up to `target`.\n\n\n## Input / Output\n* **Input:** `int nums[]`, `int numsSize`, `int target`\n* **Output:** Return the smallest sum of indices possible, or `-1` if not possible.\n\n## Requirements\n* You may not use the same element twice.\n* If there are more than one pair of indicies that add to the target, return the smaller sum of indices.\n* If no two sums are possible, return `-1`.\n\n\n## Examples\n\n```text\nInput: [2, 7, 11, 15], 4, 9\nOutput: 1\nExplanation: nums[0] + nums[1] == 9, so we return 0 + 1 = 1.\n```\n\n```text\nInput: [3, 2, 4], 3, 6\nOutput: 3\n```\n\n```text\nInput: [3, 3], 2, 6\nOutput: 1\n```\n\n```text\nInput: [1, 2, 3, 4], 4, 10\nOutput: -1\n```\n\n## Credits\n\nhttps://leetcode.com/problems/two-sum/\n\n\n\n## Local autograder conventions\nSubmit only the original function; no main. numsSize is 0..40; nums and target are -100..100. Return -1 when no two DISTINCT indices work. If multiple pairs work, minimize i+j, not the values or the first pair found. Preserve nums.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Easy/TwoSum\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Two Sum Template\n * @author Daylen Chun\n */\n\n#include <stdio.h>\nint twoSum(int[], int, int);\n\n/**\n * @brief Find the smallest sum of indices where two values equal target\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @param[in] target     The target sum value\n * @return The sum of indices where nums[i] + nums[j] == target, or -1 if not found\n */\nint twoSum (int nums[], int numsSize, int target) {\n    // TODO: Implement this function\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Two Sum Solution\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\nint twoSum(int[], int, int);\n\n/**\n * @brief Find the smallest sum of indices where two values equal target\n * @param[in] nums       Array of integers\n * @param[in] numsSize   Size of the array\n * @param[in] target     The target sum value\n * @return The sum of indices where nums[i] + nums[j] == target, or -1 if not found\n */\nint twoSum (int nums[], int numsSize, int target) {\n    int smallestIndexSum = -1;\n    for (int i = 0; i < numsSize-1; i++) {\n        for (int j = i+1; j < numsSize; j++) {\n            if (nums[i] + nums[j] == target) {\n                if (smallestIndexSum == -1 || i + j < smallestIndexSum) {\n                    smallestIndexSum = i + j;\n                }\n            }\n        }\n    }\n    return smallestIndexSum;\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          10
+        ],
+        [
+          [],
+          0
+        ],
+        [
+          [
+            3
+          ],
+          6
+        ],
+        [
+          [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50
+          ],
+          50
+        ]
+      ],
+      "num_tests": 28,
+      "function": "twoSum",
+      "kind": "function",
+      "params": [
+        {
+          "name": "nums",
+          "type": "int[]",
+          "input": "list[int(-100..100)](0..40)"
+        },
+        {
+          "name": "numsSize",
+          "type": "int",
+          "size_of": "nums"
+        },
+        {
+          "name": "target",
+          "type": "int",
+          "input": "int(-100..100)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "nums": "list[int(-100..100)](0..40)",
+        "target": "int(-100..100)"
+      },
+      "file_data": {},
+      "signature": "int twoSum(int nums[], int numsSize, int target)",
+      "examples": [
+        {
+          "call": "twoSum({-8, 17, -62, 45, 92, 81, -60, 74, -75, 53, 53, 90, -74, -91, 87, -12, 86, -89, 46, -38, -46, -33, -46, -89, 18, -10, -51, -58, 48, -42, -45, 85, -51, -25, 93}, 35, 42)",
+          "result": "returns 44; nums = {-8, 17, -62, 45, 92, 81, -60, 74, -75, 53, 53, 90, -74, -91, 87, -12, 86, -89, 46, -38, -46, -33, -46, -89, 18, -10, -51, -58, 48, -42, -45, 85, -51, -25, 93}"
+        },
+        {
+          "call": "twoSum({-77, -51, -74, -94, -87, -15, 50, -17, -98, 35, -84, -87, 91}, 13, -73)",
+          "result": "returns -1; nums = {-77, -51, -74, -94, -87, -15, 50, -17, -98, 35, -84, -87, 91}"
+        },
+        {
+          "call": "twoSum({2, 7, 11, 15}, 4, 9)",
+          "result": "returns 1; nums = {2, 7, 11, 15}"
+        }
+      ]
+    },
+    {
+      "title": "Holiday of Equality",
+      "prompt": "# \ud83d\udfe1 Holiday of Equality\n\n**Recommended Time:** 10 - 15 min\n\n**Topics:** Branching, Loops, Functions, 1D Array\n\n## Description\nIn Berland it is the holiday of equality. In honor of the holiday the king decided to equalize the welfare of all citizens in Berland at the expense of the state treasury.\n\nThere are `citizensSize` citizens; the welfare of each citizen is given by integer values `a_i` (burles). As the royal treasurer, you can only give money (never take). You need to compute the minimum total number of burles the king must spend so that every citizen ends up with the same amount of money.\n\n## Input / Output\n- **Input:**\n  - `citizens[]`, `citizensSize`\n- **Output:**\n  - Return a single integer `N` - the minimum total number of burles the king has to spend.\n\n## Requirements\n- You may only increase citizens' wealth (add non-negative integers to some entries).\n\n\n## Examples\n\n```text\nExample 1:\nInput:\n5\n0 1 2 3 4\nOutput:\n10\n\nExplanation: Raise values to 4: add 4, 3, 2, 1, 0 => total 10.\n```\n\n```text\nExample 2:\nInput:\n5\n1 1 0 1 1\nOutput:\n1\n\nExplanation: Raise the third citizen from 0 to 1 => total 1.\n```\n\n```text\nExample 3:\nInput:\n3\n1 3 1\nOutput:\n4\n\nExplanation: Raise first and third citizens from 1 to 3 => add 2 + 0 + 2 = 4.\n```\n\n```text\nExample 4:\nInput:\n1\n12\nOutput:\n0\n\nExplanation: All citizens already have 12 burles; no spending required.\n```\n\n## Credits\n\nhttps://codeforces.com/problemset/problem/758/A\n\n\n\n## Local autograder conventions\nSubmit only minimumBurlesToSpend; preserve citizens. Values are 0..1000000 and size is 0..40, keeping the result in int range. As in the TA testing.c, empty input returns 0. You only calculate the cost; do not modify anyone's wealth.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Medium/Holiday%20of%20Equality\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Holiday of Equality Template\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\nint minimumBurlesToSpend(int[], int);\n\n/**\n * @brief Calculate minimum cost to equalize citizens' welfare\n * @param[in] citizens     Array of integers representing each citizen's welfare\n * @param[in] citizensSize Size of the citizens array\n * @return The minimum number of burles to spend to equalize welfare\n */\nint minimumBurlesToSpend(int citizens[], int citizensSize) {\n\t// TODO: Implement this function\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Holiday of Equality Solution\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\nint minimumBurlesToSpend(int[], int);\n\n/**\n * @brief Calculate minimum cost to equalize citizens' welfare\n * @param[in] citizens     Array of integers representing each citizen's welfare\n * @param[in] citizensSize Size of the citizens array\n * @return The minimum number of burles to spend to equalize welfare\n */\nint minimumBurlesToSpend(int citizens[], int citizensSize) {\n\tif (citizensSize == 0) {\n\t\treturn 0;\n\t}\n\tint maxWelfare = citizens[0];\n\tfor (int i = 1; i < citizensSize; i++) {\n\t\tif (citizens[i] > maxWelfare) {\n\t\t\tmaxWelfare = citizens[i];\n\t\t}\n\t}\n\tint giveCounter = 0;\n\tfor (int i = 0; i < citizensSize; i++) {\n\t\tgiveCounter += maxWelfare - citizens[i];\n\t}\n\treturn giveCounter;\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            12
+          ]
+        ],
+        [
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            50,
+            10,
+            20
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            1000000,
+            0,
+            500000
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "function": "minimumBurlesToSpend",
+      "kind": "function",
+      "params": [
+        {
+          "name": "citizens",
+          "type": "int[]",
+          "input": "list[int(0..1000000)](0..40)"
+        },
+        {
+          "name": "citizensSize",
+          "type": "int",
+          "size_of": "citizens"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "citizens": "list[int(0..1000000)](0..40)"
+      },
+      "file_data": {},
+      "signature": "int minimumBurlesToSpend(int citizens[], int citizensSize)",
+      "examples": [
+        {
+          "call": "minimumBurlesToSpend({873439, 259108, 471073, 352843, 466756, 310142, 966276, 269791, 899149}, 9)",
+          "result": "returns 3827907; citizens = {873439, 259108, 471073, 352843, 466756, 310142, 966276, 269791, 899149}"
+        },
+        {
+          "call": "minimumBurlesToSpend({556374, 867902, 494113, 561814, 438055, 772840, 906102, 626200, 324469, 235710, 738348, 364754, 418838, 46792, 502165, 69572, 788152, 801426, 87372}, 19)",
+          "result": "returns 7614940; citizens = {556374, 867902, 494113, 561814, 438055, 772840, 906102, 626200, 324469, 235710, 738348, 364754, 418838, 46792, 502165, 69572, 788152, 801426, 87372}"
+        },
+        {
+          "call": "minimumBurlesToSpend({0, 1, 2, 3, 4}, 5)",
+          "result": "returns 10; citizens = {0, 1, 2, 3, 4}"
+        }
+      ]
+    },
+    {
+      "title": "Container With Max Water",
+      "prompt": "# \ud83d\udd34 Container With Max Water\n\n**Recommended Time:** 30 - 45 min\n\n**Topics:** Branching, Loops, Functions, 1D Array\n\n## Description\nYou are given an integer array `height` of length `heightSize`. There are `heightSize` vertical lines drawn such that the two endpoints of the i-th line are `(i, 0)` and `(i, height[i])`.\n\nFind two lines that together with the x-axis form a container, such that the container contains the most water. You may not slant the container - the sides must be vertical at indices i and j.\n\n## Constraints\n- `0 <= i < j < heightSize` (indices are integer positions along the x-axis)\n## Input / Output\n- **Input:** `int height[]`, `int heightSize`\n- **Output:** Return the maximum amount of water the container can store (an integer).\n\n## Examples\n\n```text\nExample 1:\nInput: [1,8,6,2,5,4,8,3,7], 9\nOutput: 49\n\nExplanation: The maximum area is formed between the lines at index 1 (height 8) and index 8 (height 7): area = (8 - 1) * min(8,7) = 7 * 7 = 49.\n```\n\n\n```text\nExample 2:\nInput: [1,1], 2\nOutput: 1\n\nExplanation: Only two lines, area = (1 - 0) * min(1,1) = 1.\n```\n\n\n## Hints\n- There are two approaches:\n  - Brute force `O(n^2)`: try all pairs `(i, j)` and compute area.\n  - Two-pointer `O(n)`: start with left = 0 and right = heightSize-1, compute area, then move the pointer at the shorter line inward.\n- I would advise to program the brute force method first, get that working, and then get the two-pointer solution. Getting both solutions working is VERY STRONGLY recommended.\n- It is optional to use the `math.h` library, but you might find the `fmin` and `fmax` functions useful:\n  - `double fmax(double num1, double num2)`: Returns the larger of the two doubles. It can be used with integers as well.\n  - `double fmin(double num1, double num2)`: Returns the smaller of the two doubles. It can be used with integers as well.\n\n## Credits\n\nhttps://leetcode.com/problems/container-with-most-water/\n\n\n\n\n## Local autograder conventions\nSubmit the original function (helpers optional). heightSize is 2..40 and heights are 0..10000. Preserve height. Either correct brute-force or two-pointer approach earns full credit; practicing both is recommended by the TA, not statically enforced.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Hard/Container%20with%20Max%20Water\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Container with Max Water Template\n * @author Daylen Chun\n */\n\n#include <math.h> // Contains fmax(double num1, double num2) and fmin (double num1, double num2)\n\nint containerWithMaxWater(int heights[], int heightSize);\n\n/**\n * @brief Find the maximum water that can be contained between two heights\n * @param[in] heights    Array of height values\n * @param[in] heightSize Size of the heights array\n * @return The maximum water that can be contained by two heights\n */\nint containerWithMaxWater(int height[], int heightSize) {\n    // TODO: Implement this function\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Container with Max Water Solution\n * @author Daylen Chun\n */\n\n#include <math.h> // Contains fmax(double num1, double num2) and fmin (double num1, double num2)\n\nint containerWithMaxWater(int heights[], int heightSize);\nint twoPointersSolution(int height[], int heightSize);\nint bruteForceSolution(int height[], int heightSize);\n\n/**\n * @brief Find the maximum water that can be contained between two heights\n * @param[in] heights    Array of height values\n * @param[in] heightSize Size of the heights array\n * @return The maximum water that can be contained by two heights\n */\nint containerWithMaxWater(int height[], int heightSize) {\n    // SET TO 2 for TWO POINTERS SOLUTION\n    // SET TO 1 for BRUTE FORCE SOLUTION\n    int choice = 2;\n    return (choice == 2) ? twoPointersSolution(height, heightSize) : bruteForceSolution(height, heightSize);\n}\n\nint twoPointersSolution(int height[], int heightSize) {\n    int maxArea = 0;\n    int leftPointer = 0;\n    int rightPointer = heightSize - 1;\n\n    while (leftPointer < rightPointer) {\n        int lowerColumn = fmin(height[rightPointer], height[leftPointer]);\n        int currentArea = lowerColumn * (rightPointer - leftPointer);\n\n        maxArea = fmax(currentArea, maxArea);\n\n        if (lowerColumn == height[leftPointer]) leftPointer++;\n        else rightPointer--;\n    }\n    return maxArea;\n}\n\nint bruteForceSolution(int height[], int heightSize) {\n    int maxArea = 0;\n    for (int i = 0; i < heightSize-1; i++) {\n        for (int j = i+1; j < heightSize; j++) {\n            int currentArea = fmin(height[i], height[j]) * (j - i);\n            if (currentArea > maxArea) maxArea = currentArea;\n        }\n    }\n    return maxArea;\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            1,
+            8,
+            6,
+            2,
+            5,
+            4,
+            8,
+            3,
+            7
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            10,
+            1,
+            1,
+            10
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "function": "containerWithMaxWater",
+      "kind": "function",
+      "params": [
+        {
+          "name": "height",
+          "type": "int[]",
+          "input": "list[int(0..10000)](2..40)"
+        },
+        {
+          "name": "heightSize",
+          "type": "int",
+          "size_of": "height"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "height": "list[int(0..10000)](2..40)"
+      },
+      "file_data": {},
+      "signature": "int containerWithMaxWater(int height[], int heightSize)",
+      "examples": [
+        {
+          "call": "containerWithMaxWater({1064, 9961, 4660, 484, 9556, 2306, 7745, 2523, 279, 6143, 413, 7742, 2122, 5434, 8581, 2313, 8037, 8965, 9453, 4718, 1304, 4531, 4134, 2734}, 24)",
+          "result": "returns 160701; height = {1064, 9961, 4660, 484, 9556, 2306, 7745, 2523, 279, 6143, 413, 7742, 2122, 5434, 8581, 2313, 8037, 8965, 9453, 4718, 1304, 4531, 4134, 2734}"
+        },
+        {
+          "call": "containerWithMaxWater({8814, 7980, 498, 5651, 3117, 6310, 8590, 2221, 979, 5461, 8730, 3968, 9351, 5095, 7045, 1244, 6212, 9265, 6954, 38, 3128, 686, 2274, 9644, 9381}, 25)",
+          "result": "returns 211536; height = {8814, 7980, 498, 5651, 3117, 6310, 8590, 2221, 979, 5461, 8730, 3968, 9351, 5095, 7045, 1244, 6212, 9265, 6954, 38, 3128, 686, 2274, 9644, 9381}"
+        },
+        {
+          "call": "containerWithMaxWater({1, 8, 6, 2, 5, 4, 8, 3, 7}, 9)",
+          "result": "returns 49; height = {1, 8, 6, 2, 5, 4, 8, 3, 7}"
+        }
+      ]
+    },
+    {
+      "title": "Richest Customer Wealth",
+      "prompt": "# \ud83d\udfe2 Richest Customer Wealth\n\n**Recommended Time:** 5 - 10 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, 2D Array\n\n## Description\nYou are given an `m x n` integer grid `accounts` where `accounts[i][j]` is the amount of money the `i`-th customer has in the `j`-th bank. Return the wealth that the richest customer has.\n\nA customer's wealth is the total amount of money they have across all their bank accounts (the sum of the row). The richest customer is the one with the maximum wealth.\n\n## Input / Output\n\n- **Input:** `int NUMROWS`, `int NUMCOLS`, `int[][] accounts`\n- **Output:** an `int` representing the maximum wealth among all customers\n\n## Examples\n\n```text\nExample 1:\nInput: accounts = 2, 3, [[1,2,3],[3,2,1]]\nOutput: 6\nExplanation:\n1st customer has wealth = 1 + 2 + 3 = 6\n2nd customer has wealth = 3 + 2 + 1 = 6\nBoth customers are considered the richest with a wealth of 6 each, so return 6.\n```\n```\nExample 2:\nInput: accounts = 3, 2, [[1,5],[7,3],[3,5]]\nOutput: 10\nExplanation:\n1st customer has wealth = 6\n2nd customer has wealth = 10\n3rd customer has wealth = 8\nThe 2nd customer is the richest with a wealth of 10.\n```\n```\nExample 3:\nInput: accounts = 3, 3, [[2,8,7],[7,1,3],[1,9,5]]\nOutput: 17\n```\n\n## Credits\n\nhttps://leetcode.com/problems/richest-customer-wealth/\n\n\n\n\n## Local autograder conventions\nSubmit the original variable-length-array function plus the supplied driver. Generated matrices have 1..8 rows AND 1..8 columns; do not hardcode dimensions. Driver input is row count followed by that many lines, one row per line; it infers column count from the first row. Accounts are nonnegative, and int sums do not overflow. The driver prints the richest wealth, then the unchanged matrix (to check that you did not modify accounts).\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Easy/RichestCustomerWealth\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Richest Customer Wealth Template\n * @author Daylen Chun\n */\n\nint richestCustomerWealth(int NUMROWS, int NUMCOLS, int accounts[][NUMCOLS]);\n\n/**\n * @brief Find the richest customer's wealth from a 2D array of accounts\n * @param[in] NUMROWS    Number of customers (rows)\n * @param[in] NUMCOLS    Number of accounts per customer (columns)\n * @param[in] accounts   2D array representing the wealth of each customer in each account\n * @return The maximum wealth among all customers\n */\nint richestCustomerWealth(int NUMROWS, int NUMCOLS, int accounts[][NUMCOLS]) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    printf(\"%d\\n\",richestCustomerWealth(r,c,matrix));\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Richest Customer Wealth Solution\n * @author Daylen Chun\n */\n\nint richestCustomerWealth(int NUMROWS, int NUMCOLS, int accounts[][NUMCOLS]);\n\n/**\n * @brief Find the richest customer's wealth from a 2D array of accounts\n * @param[in] NUMROWS    Number of customers (rows)\n * @param[in] NUMCOLS    Number of accounts per customer (columns)\n * @param[in] accounts   2D array representing the wealth of each customer in each account\n * @return The maximum wealth among all customers\n */\nint richestCustomerWealth(int NUMROWS, int NUMCOLS, int accounts[][NUMCOLS]) {\n    int richestWealth = -1;\n    for (int i = 0; i < NUMROWS; i++) {\n        int currentWealth = 0;\n        for (int j = 0; j < NUMCOLS; j++) {\n            currentWealth += accounts[i][j];\n        }\n        if (currentWealth > richestWealth) {\n            richestWealth = currentWealth;\n        }\n    }\n    return richestWealth;\n}\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    printf(\"%d\\n\",richestCustomerWealth(r,c,matrix));\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "richestCustomerWealth"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              8,
+              7
+            ],
+            [
+              7,
+              1,
+              3
+            ],
+            [
+              1,
+              9,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              0,
+              5,
+              3,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              100000,
+              200000,
+              300000,
+              400000
+            ],
+            [
+              500000,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "inputs": {
+        "matrix": "grid[int(0..100000)](1..8, 1..8)"
+      },
+      "kind": "program",
+      "stdin": "{len:matrix}\n{matrix}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "8\n2788\n40303\n5145\n43344\n79935\n98361\n88423\n58082\n",
+          "stdout": "98361\n2788\n40303\n5145\n43344\n79935\n98361\n88423\n58082\n"
+        },
+        {
+          "stdin": "5\n53180 73698 33061 79660 9815 84107\n52233 56867 54770 85954 55002 60895\n4376 26097 23838 67850 81500 32253\n48798 97071 88604 41236 99456 75653\n73586 46352 24858 32996 37208 36915\n",
+          "stdout": "450818\n53180 73698 33061 79660 9815 84107\n52233 56867 54770 85954 55002 60895\n4376 26097 23838 67850 81500 32253\n48798 97071 88604 41236 99456 75653\n73586 46352 24858 32996 37208 36915\n"
+        }
+      ]
+    },
+    {
+      "title": "Game Of Life",
+      "prompt": "# \ud83d\udd34 Game Of Life\n\n**Recommended Time:** 30 - 45 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, 2D Array\n\n## Description\n\nThe board is an `m x n` grid of cells, where each cell is either live (`1`) or dead (`0`). Each cell interacts with its eight neighbors (horizontal, vertical, diagonal) using the following rules:\n\n- Any live cell with fewer than two live neighbors dies (under-population).\n- Any live cell with two or three live neighbors lives on to the next generation.\n- Any live cell with more than three live neighbors dies (over-population).\n- Any dead cell with exactly three live neighbors becomes a live cell (reproduction).\n\nThe next state of the board is determined by applying the above rules simultaneously to every cell in the current state. Given the current state of the board, update the board to its next state in-place (you do not need to return anything).\n\n\n## Input / Output\n\n- **Input:** `int NUMROWS`, `int NUMCOLS`, `int board[][]`\n- **Modifies:** `board` in-place to represent the next state according to the rules above.\n\n## Examples\n\n\n```text\nInput: 4, 3, [[0,1,0],[0,0,1],[1,1,1],[0,0,0]]\nModified (matrix): [[0,0,0],[1,0,1],[0,1,1],[0,1,0]]\n```\n\n\n\n\n```text\nInput: 2, 2, [[1,1],[1,0]]\nModified (matrix): [[1,1],[1,1]]\n```\n\n\n\n## Hints\n- I would strongly recommend making helper functions. Here are the ones I used:\n    - `copyBoard`: Copies a matrix to another matrix. This will be useful for making a copy of the original board to reference when updating the board in-place, and also for copying the modified/updated board back to the original board at the end.\n    - `getLiveNeighbors`: Gets the number of live neighbors next to the current cell\n    - `liveCellNextState`: Determines the next state of a live cell based on the number of alive neighbors\n    - `deadCellNextState`: Determines the next state of a dead cell based on the number of alive neighbors\n- Remember that the new states of cells are based on the original states of cells. (e.g. if you change a cell, then iterate, you should not be looking at the new, updated value, you should be looking at the original value)\n\n## Credits\n\nhttps://leetcode.com/problems/game-of-life/\n\n\n\n\n\n## Local autograder conventions\nSubmit the original variable-length-array function plus the supplied driver. Generated matrices have 1..8 rows AND 1..8 columns; do not hardcode dimensions. Driver input is row count followed by that many lines, one row per line; it infers column count from the first row. Every cell is 0 or 1. The driver prints only the updated board, one space between cells. There is no wrapping at boundaries. All next states must be based on the old generation.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Hard/Game%20Of%20Life\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Game of Life Template\n * @author Daylen Chun\n */\n\nvoid gameOfLife(int NUMROWS, int NUMCOLS, int board[][NUMCOLS]);\n\n/**\n * @brief Update the board to the next state according to the Game of Life rules\n * @param[in] NUMROWS    Number of rows in the board\n * @param[in] NUMCOLS    Number of columns in the board\n * @param     board      The game board\n * @modifies board to its next state\n */\nvoid gameOfLife(int NUMROWS, int NUMCOLS, int board[][NUMCOLS]) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    gameOfLife(r,c,matrix);\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Game of Life Solution\n * @author Daylen Chun\n */\n\nvoid gameOfLife(int NUMROWS, int NUMCOLS, int board[][NUMCOLS]);\nvoid copyBoard(int NUMROWS, int NUMCOLS, int source[][NUMCOLS], int dest[][NUMCOLS]);\nint getLiveNeighbors(int NUMROWS, int NUMCOLS, int board[][NUMCOLS], int row, int col);\nint liveCellNextState(int liveNeighbors);\nint deadCellNextState(int liveNeighbors);\n\n/**\n * @brief Update the board to the next state according to the Game of Life rules\n * @param[in] NUMROWS    Number of rows in the board\n * @param[in] NUMCOLS    Number of columns in the board\n * @param     board      The game board\n * @modifies board to its next state\n */\nvoid gameOfLife(int NUMROWS, int NUMCOLS, int board[][NUMCOLS]) {\n    int originalBoard[NUMROWS][NUMCOLS];\n    int nextBoard[NUMROWS][NUMCOLS];\n\n    copyBoard(NUMROWS, NUMCOLS, board, originalBoard);\n\n    for (int i = 0; i < NUMROWS; i++) {\n        for (int j = 0; j < NUMCOLS; j++) {\n            int liveNeighbors = getLiveNeighbors(NUMROWS, NUMCOLS, originalBoard, i, j);\n            if (originalBoard[i][j] == 1) {\n                nextBoard[i][j] = liveCellNextState(liveNeighbors);\n            } else {\n                nextBoard[i][j] = deadCellNextState(liveNeighbors);\n            }\n        }\n    }\n\n    copyBoard(NUMROWS, NUMCOLS, nextBoard, board);\n}\n\n/**\n * @brief Calculate the number of live neighbors for a given cell\n * @param[in] NUMROWS    Number of rows in the board\n * @param[in] NUMCOLS    Number of columns in the board\n * @param[in] board      The game board\n * @param[in] row        The row index of the cell\n * @param[in] col        The column index of the cell\n * @return The number of live neighbors surrounding the cell\n */\nint getLiveNeighbors(int NUMROWS, int NUMCOLS, int board[][NUMCOLS], int row, int col) {\n    int liveNeighbors = 0;\n    for (int i = -1; i <= 1; i++) {\n        for (int j = -1; j <= 1; j++) {\n            if (!(i == 0 && j == 0)) {\n                int neighborRow = row + i;\n                int neighborCol = col + j;\n                if (neighborRow >= 0 && neighborRow < NUMROWS && neighborCol >= 0 && neighborCol < NUMCOLS) {\n                    liveNeighbors += board[neighborRow][neighborCol];\n                }\n            }\n        }\n    }\n    return liveNeighbors;\n}\n\n/**\n * @brief Determine the next state of a live cell based on its live neighbors\n * @param[in] liveNeighbors The number of live neighbors surrounding the live cell\n * @return The next state of the live cell (1 for alive, 0 for dead)\n */\nint liveCellNextState(int liveNeighbors) {\n    int live = 0;\n    if (liveNeighbors == 2 || liveNeighbors == 3) {\n        live = 1;\n    }\n    return live;\n}\n\n/**\n * @brief Determine the next state of a dead cell based on its live neighbors\n * @param[in] liveNeighbors The number of live neighbors surrounding the dead cell\n * @return The next state of the dead cell (1 for alive, 0 for dead)\n */\nint deadCellNextState(int liveNeighbors) {\n    int live = 0;\n    if (liveNeighbors == 3) {\n        live = 1;\n    }\n    return live;\n}\n\n/**\n * @brief Copy the contents of source board to destination board\n * @param[in] NUMROWS    Number of rows in the board\n * @param[in] NUMCOLS    Number of columns in the board\n * @param[in] source     The source board to copy from\n * @param[out] dest      The destination board to copy to\n * @modifies dest to contain the values in source\n */\nvoid copyBoard(int NUMROWS, int NUMCOLS, int source[][NUMCOLS], int dest[][NUMCOLS]) {\n    for (int row = 0; row < NUMROWS; row++) {\n        for (int col = 0; col < NUMCOLS; col++) {\n            dest[row][col] = source[row][col];\n        }\n    }\n}\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    gameOfLife(r,c,matrix);\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "gameOfLife"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "inputs": {
+        "matrix": "grid[int(0..1)](1..8, 1..8)"
+      },
+      "kind": "program",
+      "stdin": "{len:matrix}\n{matrix}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "4\n1 1 0 0 0 0 1 1\n0 0 0 1 1 1 0 1\n1 0 1 1 0 0 0 1\n1 0 1 0 0 1 0 0\n",
+          "stdout": "0 0 0 0 1 1 1 1\n1 0 0 1 1 1 0 1\n0 0 1 0 0 1 0 0\n0 0 1 1 0 0 0 0\n"
+        },
+        {
+          "stdin": "1\n0 0 1 0 0 1\n",
+          "stdout": "0 0 0 0 0 0\n"
+        }
+      ]
+    },
+    {
+      "title": "Set Matrix Zeroes",
+      "prompt": "# \ud83d\udd34 Set Matrix Zeroes\n\n**Recommended Time:** 10 - 30 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, 2D Array\n\n## Description\nGiven an `m x n` integer matrix, if an element is `0`, set its entire row and column to `0`.\n\nNew `0`s that are set during the process should not affect other elements in the matrix. In other words, only the original `0`s in the matrix should be used to determine which rows and columns to set to `0`.\n\nYou must modify the matrix in-place. This means **you cannot create a copy of the matrix** to perform the modifications.\n\n## Input / Output\n\n- **Input:** `int NUMROWS`, `int NUMCOLS`, `int matrix[][NUMCOLS]`\n- **Modifies:** `matrix` in-place so that every row/column containing a `0` becomes all zeroes.\n\n## Examples\n\n```text\nInput: 3, 3, [[1,1,1],[1,0,1],[1,1,1]]\nModified (matrix): [[1,0,1],[0,0,0],[1,0,1]]\n```\n\n\n\n```text\nInput: 3, 4, [[0,1,2,0],[3,4,5,2],[1,3,1,5]]\nModified (matrix): [[0,0,0,0],[0,4,5,0],[0,3,1,0]]\n```\n\n\n\n## Hints\n- It would be helpful to store which rows and columns need to be set to 0.\n- I included a further useful insight (not relevant to helping you solve the problem) in my solution.\n\n## Credits\n\nhttps://leetcode.com/problems/set-matrix-zeroes/\n\n\n\n\n## Local autograder conventions\nSubmit the original variable-length-array function plus the supplied driver. Generated matrices have 1..8 rows AND 1..8 columns; do not hardcode dimensions. Driver input is row count followed by that many lines, one row per line; it infers column count from the first row. The driver prints only the modified matrix. Preserve the source no-full-copy requirement: row/column marker arrays are allowed. Functional tests do not prove the no-full-copy property; inspect your own solution for that constraint.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Hard/Set%20Matrix%20Zeroes\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Set Matrix Zeroes Template\n * @author Daylen Chun\n */\n\nvoid setMatrixZeroes(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS]);\n\n/**\n * @brief Set matrix rows and columns to zero if any cell is zero\n * @param[in] NUMROWS    Number of rows in matrix\n * @param[in] NUMCOLS    Number of columns in matrix\n * @param     matrix     The matrix to modify in-place\n * @modifies matrix in-place\n */\nvoid setMatrixZeroes(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS]) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    setMatrixZeroes(r,c,matrix);\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Set Matrix Zeroes Solution\n * @author Daylen Chun\n */\n\nvoid setMatrixZeroes(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS]);\n\n/**\n * @brief Set matrix rows and columns to zero if any cell is zero\n * @param[in] NUMROWS    Number of rows in matrix\n * @param[in] NUMCOLS    Number of columns in matrix\n * @param     matrix     The matrix to modify in-place\n * @modifies matrix in-place\n */\nvoid setMatrixZeroes(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS]) {\n    int zeroRows[NUMROWS];\n    int zeroCols[NUMCOLS];\n\n    for (int i = 0; i < NUMROWS; i++) {\n        zeroRows[i] = 0;\n    }\n\n    for (int j = 0; j < NUMCOLS; j++) {\n        zeroCols[j] = 0;\n    }\n\n    /* NOTE: It is worth mentioning that arrays can usually be created with \n    all 0s with the following syntax:\n\n    int zeroRows[NUMROWS] = {0};\n    int zeroCols[NUMCOLS] = {0};\n\n    However, in this problem, the arrays will take variable length depending on the arguments\n    passed into NUMROWS and NUMCOLS, thus we cannot do it this way.\n\n    So all the code above could be simplified into two lines only if the size of the arrays were already known at compile time.\n    */\n\n    for (int i = 0; i < NUMROWS; i++) {\n        for (int j = 0; j < NUMCOLS; j++) {\n            if (matrix[i][j] == 0) {\n                zeroRows[i] = 1;\n                zeroCols[j] = 1;\n            }\n        }\n    }\n\n    for (int i = 0; i < NUMROWS; i++) {\n        for (int j = 0; j < NUMCOLS; j++) {\n            if (zeroRows[i] == 1 || zeroCols[j] == 1) {\n                matrix[i][j] = 0;\n            }\n        }\n    }\n}\n\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    setMatrixZeroes(r,c,matrix);\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "setMatrixZeroes"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              2,
+              0
+            ],
+            [
+              3,
+              4,
+              5,
+              2
+            ],
+            [
+              1,
+              3,
+              1,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              0,
+              4,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "inputs": {
+        "matrix": "grid[int(-9..9)](1..8, 1..8)"
+      },
+      "kind": "program",
+      "stdin": "{len:matrix}\n{matrix}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "7\n-3 -7\n8 -1\n8 -3\n6 2\n8 -3\n-4 3\n4 3\n",
+          "stdout": "-3 -7\n8 -1\n8 -3\n6 2\n8 -3\n-4 3\n4 3\n"
+        },
+        {
+          "stdin": "6\n8 -9 3 -1\n7 1 -6 0\n5 3 -2 7\n4 8 -3 -2\n0 -5 8 -8\n-3 4 6 7\n",
+          "stdout": "0 -9 3 0\n0 0 0 0\n0 3 -2 0\n0 8 -3 0\n0 0 0 0\n0 4 6 0\n"
+        }
+      ]
+    },
+    {
+      "title": "Spiral Matrix",
+      "prompt": "# \ud83d\udd34 Spiral Matrix\n\n**Recommended Time:** 20 - 45 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, 2D Array\n\n## Description\nGiven an `m x n` matrix, return all elements of the matrix in spiral order.\n\nSpiral order means:\n1. Traverse left to right across the top row.\n2. Traverse top to bottom down the right column.\n3. Traverse right to left across the bottom row.\n4. Traverse bottom to top up the left column.\n5. Repeat for the inner submatrix until all elements are visited.\n\n## Input / Output\n\n- **Input:** `int NUMROWS`, `int NUMCOLS`, `int matrix[][NUMCOLS]`\n- **Modifies:** `result[]` with the matrix values in spiral order.\n\n## Examples\n\n```text\nInput: 3, 3, [[1,2,3],[4,5,6],[7,8,9]]\nModified (result): [1,2,3,6,9,8,7,4,5]\n```\n\n\n\n```text\nInput: 3, 4, [[1,2,3,4],[5,6,7,8],[9,10,11,12]]\nModified (result): [1,2,3,4,8,12,11,10,9,5,6,7]\n```\n\n\n\n## Hints\n- Track four boundaries: `top`, `bottom`, `left`, `right`.\n- After each directional traversal, shrink one boundary.\n- Be sure to check boundary validity before a traversal (you already traversed it)\n\n## Credits\n\nhttps://leetcode.com/problems/spiral-matrix/\n\n\n## Local autograder conventions\nSubmit the original variable-length-array function plus the supplied driver. Generated matrices have 1..8 rows AND 1..8 columns; do not hardcode dimensions. Driver input is row count followed by that many lines, one row per line; it infers column count from the first row. The driver prints result (exactly rows*columns entries) on one line, then the unchanged input matrix. Overwrite every result entry, regardless of its initial value.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Hard/Spiral%20Matrix\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Spiral Matrix Template\n * @author Daylen Chun\n */\n\nvoid spiralOrder(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS], int result[]);\n\n/**\n * @brief Traverse matrix in spiral order and store values in result array\n * @param[in] NUMROWS       Number of rows in matrix\n * @param[in] NUMCOLS       Number of columns in matrix\n * @param[in] matrix        The input matrix\n * @param[in, out] result   Spiral order output array (size NUMROWS * NUMCOLS)\n * @modifies result array\n */\nvoid spiralOrder(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS], int result[]) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    int result[r*c]; for(int i=0;i<r*c;i++) result[i]=-12345;\n    spiralOrder(r,c,matrix,result);\n    for(int i=0;i<r*c;i++) printf(\"%s%d\",i?\" \":\"\",result[i]); putchar('\\n');\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Spiral Matrix Solution\n * @author Daylen Chun\n */\n\nvoid spiralOrder(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS], int result[]);\n\n/**\n * @brief Traverse matrix in spiral order and store values in result array\n * @param[in] NUMROWS       Number of rows in matrix\n * @param[in] NUMCOLS       Number of columns in matrix\n * @param[in] matrix        The input matrix\n * @param[in, out] result   Spiral order output array (size NUMROWS * NUMCOLS)\n * @modifies result array\n */\nvoid spiralOrder(int NUMROWS, int NUMCOLS, int matrix[][NUMCOLS], int result[]) {\n    int top = 0;              // Boundary at 0/top row\n    int bottom = NUMROWS - 1; // Boundary at NUMROWS-1/bottom row\n    int left = 0;             // Boundary at 0/leftmost column\n    int right = NUMCOLS - 1;  // Boundary at NUMCOLS-1/rightmost column\n\n    int index = 0; // Index for result\n\n    while (left <= right && top <= bottom) {\n        // Left --> Right\n        for (int j = left; j <= right; j++) {\n            result[index++] = matrix[top][j];\n        }\n        top++;\n\n        // Top --> Bottom\n        for (int i = top; i <= bottom; i++) {\n            result[index++] = matrix[i][right];\n        }\n        right--;\n\n        // We have to put an if statement for these two because the two for loops\n        // above could have violated the while loop condition already\n\n        // Right --> Left\n        if (top <= bottom) { // If we aren't done with going across columns (because there's still some height width)\n            for (int j = right; j >= left; j--) {\n                result[index++] = matrix[bottom][j];\n            }\n            bottom--;\n        }\n\n        // Bottom --> Top\n        if (left <= right) { // If we aren't done with going across rows (because there's still some column width)\n            for (int i = bottom; i >= top; i--) {\n                result[index++] = matrix[i][left];\n            }\n            left++;\n        }\n    }\n}\n\n\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c=0, temp[8][8]; char line[1024];\n    if (scanf(\"%d\", &r)!=1) return 1;\n    getchar();\n    for (int i=0;i<r;i++) {\n        if (!fgets(line,sizeof line,stdin)) return 1;\n        char *p=line, *end; int k=0;\n        while (k<8) { long x=strtol(p,&end,10); if(end==p) break; temp[i][k++]=(int)x; p=end; }\n        if(i==0) c=k; else if(k!=c) return 1;\n    }\n    int matrix[r][c];\n    for(int i=0;i<r;i++) for(int j=0;j<c;j++) matrix[i][j]=temp[i][j];\n    int result[r*c]; for(int i=0;i<r*c;i++) result[i]=-12345;\n    spiralOrder(r,c,matrix,result);\n    for(int i=0;i<r*c;i++) printf(\"%s%d\",i?\" \":\"\",result[i]); putchar('\\n');\n    for(int i=0;i<r;i++) { for(int j=0;j<c;j++) printf(\"%s%d\",j?\" \":\"\",matrix[i][j]); putchar('\\n'); }\n    return 0;\n}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "spiralOrder"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              9,
+              10,
+              11,
+              12
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              4,
+              5,
+              6
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ],
+            [
+              10,
+              11,
+              12
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              42
+            ]
+          ]
+        ]
+      ],
+      "num_tests": 28,
+      "inputs": {
+        "matrix": "grid[int(-1000..1000)](1..8, 1..8)"
+      },
+      "kind": "program",
+      "stdin": "{len:matrix}\n{matrix}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "4\n-209 292 277 -77 420 153 356\n545 453 -401 39 683 -286 128\n414 722 -960 494 -450 -531 -601\n-900 565 669 -526 -654 752 -297\n",
+          "stdout": "-209 292 277 -77 420 153 356 128 -601 -297 752 -654 -526 669 565 -900 414 545 453 -401 39 683 -286 -531 -450 494 -960 722\n-209 292 277 -77 420 153 356\n545 453 -401 39 683 -286 128\n414 722 -960 494 -450 -531 -601\n-900 565 669 -526 -654 752 -297\n"
+        },
+        {
+          "stdin": "8\n-961 -218\n-797 126\n481 -643\n-948 809\n558 978\n-946 -349\n-764 738\n545 -93\n",
+          "stdout": "-961 -218 126 -643 809 978 -349 738 -93 545 -764 -946 558 -948 481 -797\n-961 -218\n-797 126\n481 -643\n-948 809\n558 978\n-946 -349\n-764 738\n545 -93\n"
+        }
+      ]
+    },
+    {
+      "title": "Divisible Factors",
+      "prompt": "# \ud83d\udfe1 Divisible Factors\n\n**Recommended Time:** 10 - 20 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, Files I/O, String\n\n## Description\nWrite a function that writes all factors of the integer `n` to a file named `factors.txt`, then reads all the values from `factors.txt` that are divisible by `d` into `output_array`. Return the number of array entries in `output_array` that were changed from `0` to a divisor (i.e., the number of non-garbage values you wrote).\n\nWhen passed in, assume `output_array` initially contains only `0`s and has enough capacity for all divisors. Assume `n` and `d` are non-zero.\n\n## Input / Output\n- **Input:** `int n`, `int d`, `int output_array[]`\n- **Modifies:** Writes the factors of `n` (space-separated) into `factors.txt`. Also writes the divisors of `n` that are divisible by `d` into `output_array` (overwriting zeros).\n- **Output:** Return the number of values you assigned into `output_array` (the count of divisors divisible by `d`).\n\n## Requirements\n- Write and read to `factors.txt`\n- Modify `output_array` accordingly\n\n## Examples\n\n```text\nExample 1:\nInput: n = 6, d = 3\nModifies: factors.txt contains \"1 2 3 6\" and output_array becomes [3, 6]\nOutput: 2\n\nExplanation: The factors of 6 are 1, 2, 3, and 6. Of those, 3 and 6 are divisible by 3 so we store them in `output_array` and return 2.\n```\n\n```text\nExample 2:\nInput: n = 30, d = 5\nModifies: factors.txt contains \"1 2 3 5 6 10 15 30\" and output_array becomes [5, 10, 15, 30]\nOutput: 4\n```\n\n\n\n\n## Local autograder conventions\nSubmit divisible_factors plus the driver. n is 1..500, d is 1..100; the 100-element output array starts at zero and has enough space. Write factors in increasing order, space-separated, to factors.txt; close it, reopen for reading and store the matching factors in that order. Leave unused output entries at zero. Return -1 on open failure. The driver prints count then all 100 array entries, so do not print anything inside your function. factors.txt is BOTH an input fixture and a graded output file: its initial contents (possibly stale text) must be replaced, not appended. A missing-initial-file test must also succeed because you create the file before reading it. Output-file trailing whitespace is ignored.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Medium/Divisible%20Factors\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Divisible Factors Template\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\n#define fileName \"factors.txt\"\n\nint divisible_factors(int n, int d, int output_array[]);\n\n/**\n * @brief Find divisible factors of n and write them to a file\n * @param[in] n             Number to find factors of\n * @param[in] d             Divisor\n * @param[out] output_array Array to be filled with divisible factors\n * @modifies Creates a file \"factors.txt\" with the factors of n\n * @modifies output_array to be filled with divisible factors\n * @return The size of output_array\n */\nint divisible_factors(int n, int d, int output_array[]) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\nint main(void) {\n    int n,d,output_array[100]={0};\n    if(scanf(\"%d%d\",&n,&d)!=2) return 1;\n    int count=divisible_factors(n,d,output_array);\n    printf(\"%d\\n\",count);\n    for(int i=0;i<100;i++) printf(\"%s%d\",i?\" \":\"\",output_array[i]);\n    putchar('\\n'); return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Divisible Factors Solution\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\n#define fileName \"factors.txt\"\n\nint divisible_factors(int n, int d, int output_array[]);\n\n/**\n * @brief Find divisible factors of n and write them to a file\n * @param[in] n             Number to find factors of\n * @param[in] d             Divisor\n * @param[out] output_array Array to be filled with divisible factors\n * @modifies Creates a file \"factors.txt\" with the factors of n\n * @modifies output_array to be filled with divisible factors\n * @return The size of output_array\n */\nint divisible_factors(int n, int d, int output_array[]) {\n    FILE* outputFile = fopen(fileName, \"w\");\n\n    if (outputFile == NULL) return -1;\n\n    for (int i = 1; i <= n; i++) {\n        if (n % i == 0) {\n            fprintf(outputFile, \"%d \", i);\n        }\n    }\n\n    fclose(outputFile);\n\n\n\n    int value;\n    int index = 0;\n    FILE* inputFile = fopen(fileName, \"r\");\n\n    if (inputFile == NULL) return -1;\n\n    while (fscanf(inputFile, \"%d\", &value) == 1) {\n        if (value % d == 0) {\n            output_array[index] = value;\n            index++;\n        }\n    }\n    \n    fclose(inputFile);\n    return index;\n}\n#include <stdio.h>\nint main(void) {\n    int n,d,output_array[100]={0};\n    if(scanf(\"%d%d\",&n,&d)!=2) return 1;\n    int count=divisible_factors(n,d,output_array);\n    printf(\"%d\\n\",count);\n    for(int i=0;i<100;i++) printf(\"%s%d\",i?\" \":\"\",output_array[i]);\n    putchar('\\n'); return 0;\n}",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "divisible_factors",
+          "fopen",
+          "fclose",
+          "fscanf",
+          "fprintf"
+        ]
+      },
+      "edge_cases": [
+        [
+          6,
+          3
+        ],
+        [
+          30,
+          5
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          500,
+          100
+        ]
+      ],
+      "num_tests": 28,
+      "input_files": {
+        "factors.txt": "{stale}"
+      },
+      "output_files": [
+        "factors.txt"
+      ],
+      "file_data": {
+        "stale": "choice(\"\"|\"999 888\\n\"|\"old factors\\n\")"
+      },
+      "missing_file_test": true,
+      "inputs": {
+        "n": "int(1..500)",
+        "d": "int(1..100)"
+      },
+      "kind": "program",
+      "stdin": "{n} {d}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "factors.txt": "999 888\n"
+          },
+          "out_files": {
+            "factors.txt": "1 2 4 8 19 38 76 152 "
+          },
+          "no_files": false,
+          "stdin": "152 14\n",
+          "stdout": "0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"
+        },
+        {
+          "files": {
+            "factors.txt": "999 888\n"
+          },
+          "out_files": {
+            "factors.txt": "1 2 3 4 5 6 9 10 12 15 18 20 30 36 45 60 90 180 "
+          },
+          "no_files": false,
+          "stdin": "180 43\n",
+          "stdout": "0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"
+        }
+      ]
+    },
+    {
+      "title": "Read and Equalize",
+      "prompt": "# \ud83d\udd34 Read and Equalize\n\n**Recommended Time:** 15 - 45 min\n\n**Topics:** Branching, Loops, Functions, 1D Array, Files I/O, String\n\n## Description\nRead numbers from a file in a 2-column format. Based on whether a given number `evenOrOdd` is even or odd:\n- **Even:** Read only the numbers in the right column.\n- **Odd:** Read only the numbers in the left column.\n\nStore the selected values in an array. Then determine the minimum number of elements to remove from the array so that all remaining elements have the same value.\n\nIf the file you try to read from is non-existent, print an error message and exit the program early and it should produce -1.\n\n## Input / Output\n- **Input:** \n  - `char fileName[]` - the name of the file to read from.\n  - `int fileRows` - the number of rows in the file.\n  - `int evenOrOdd` - a number whose parity determines which column to read.\n- **Output:** \n  - Return the minimum number of elements to remove so that all remaining elements are equal.\n\n\n## Examples\n\n```text\nExample 1:\nFile content (test1.txt):\n1 4\n1 3\n4 8\n1 6\n11 6\n\nInput: test1.txt, 5, 50\nOutput: 3\n\nExplanation: \n- 50 is even, so read the right column: [4, 3, 8, 6, 6].\n- To get the same number in the array, we can see that removing [4, 3, 8] removes the minimum number of elements to ensure the rest of the array contains the same element, so we output 3. \n```\n\n```text\nExample 2:\nFile content (test1.txt):\n1 4\n1 3\n4 8\n1 6\n11 6\n\nInput: test1.txt, 5, 51\nOutput: 2\n```\n\n```text\nExample 3:\nInput: gibblygobblygoo.txt, 67, 67\nOutput: (Says some sort of error message) and returns -1\n```\n\n\n\n\n## Local autograder conventions\nSubmit the original readAndEqualize function and any helpers, plus this driver. test1.txt is generated in the original two-integer-columns format; fileRows exactly matches its 0..30 rows, values -20..20, and evenOrOdd is -100..100 (including zero). test2.txt through test6.txt retain the original TA fixtures. The driver selects test1.txt and prints the return value only. Return -1 when fopen fails; as in the TA solution, a diagnostic is not required for this function-only task (you may send one to stderr). Empty file returns 0, matching testing.c. All files are omitted for the missing-file test. Select the LEFT column for odd values (including negative odd), RIGHT for even. Do not modify the filename.\n\nSource: https://github.com/Daylen1160/APSC160-Exam-Practice/tree/main/MT2/Hard/Read%20and%20Equalize\nTA author: Daylen Chun. Original platform credits above are retained.\n\nOriginal template.h (preserve every function name and prototype):\n```c\n/**\n * @file template.h\n * @brief Read and Equalize Template\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\nint readAndEqualize(char fileName[], int fileRows, int evenOrOdd);\n\n/**\n * @brief Read values from file and calculate minimum removals needed for equalization\n * @param[in] fileName   The name of the file to read from\n * @param[in] fileRows   The number of rows in the file\n * @param[in] evenOrOdd  Column selector (even/odd determines which column to read)\n * @return The minimum number of values to remove to equalize the array\n */\nint readAndEqualize(char fileName[], int fileRows, int evenOrOdd) {\n    // TODO: Implement this function\n}\n```\n\nSubmit the completed template PLUS this supplied driver, unchanged (the driver is not a second exercise):\n```c\n#include <stdio.h>\nint main(void) {\n    int rows, parity;\n    if(scanf(\"%d%d\",&rows,&parity)!=2) return 1;\n    char name[]=\"test1.txt\";\n    printf(\"%d\\n\", readAndEqualize(name,rows,parity));\n    return 0;\n}\n```",
+      "reference": "/**\n * @file solution.h\n * @brief Read and Equalize Solution\n * @author Daylen Chun\n */\n\n#include <stdio.h>\n\nint readAndEqualize(char fileName[], int fileRows, int evenOrOdd);\nint calculateModeValue(int nums[], int numsSize);\n\n/**\n * @brief Read values from file and calculate minimum removals needed for equalization\n * @param[in] fileName   The name of the file to read from\n * @param[in] fileRows   The number of rows in the file\n * @param[in] evenOrOdd  Column selector (even/odd determines which column to read)\n * @return The minimum number of values to remove to equalize the array\n */\nint readAndEqualize(char fileName[], int fileRows, int evenOrOdd) {\n    FILE* inFile = fopen(fileName, \"r\");\n    if (inFile == NULL) return -1;\n\n    int nums[fileRows];\n    int i = 0;\n\n    if (evenOrOdd % 2) {\n        while (fscanf(inFile, \"%d %*d\", &nums[i]) == 1) i++;\n    } else {\n        while (fscanf(inFile, \"%*d %d\", &nums[i]) == 1) i++;\n    }\n\n    fclose(inFile);\n\n    return fileRows - calculateModeValue(nums, fileRows);\n    \n}\n\nint calculateModeValue(int nums[], int numsSize) {\n    int greatestModeValue = 0;\n    for (int i = 0; i < numsSize; i++) {\n        int currentValue = nums[i];\n        int currentValueCount = 0;\n\n        for (int j = 0; j < numsSize; j++) {\n            if (nums[j] == currentValue) currentValueCount++;\n        }\n            \n        if (currentValueCount > greatestModeValue) greatestModeValue = currentValueCount;\n    }\n    return greatestModeValue;\n}\n#include <stdio.h>\nint main(void) {\n    int rows, parity;\n    if(scanf(\"%d%d\",&rows,&parity)!=2) return 1;\n    char name[]=\"test1.txt\";\n    printf(\"%d\\n\", readAndEqualize(name,rows,parity));\n    return 0;\n}",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "readAndEqualize",
+          "fopen",
+          "fscanf",
+          "fclose"
+        ]
+      },
+      "edge_cases": [
+        [
+          50
+        ],
+        [
+          51
+        ],
+        [
+          0
+        ],
+        [
+          -1
+        ]
+      ],
+      "num_tests": 28,
+      "input_files": {
+        "test1.txt": "{rows}\n",
+        "test2.txt": "1 7\n2 7\n3 7",
+        "test3.txt": "1 2\n3 4\n5 6",
+        "test4.txt": "1 10\n2 20\n1 10\n2 20",
+        "test5.txt": "99 88",
+        "test6.txt": ""
+      },
+      "file_data": {
+        "rows": "grid[int(-20..20)](0..30, 2..2)"
+      },
+      "missing_file_test": true,
+      "inputs": {
+        "parity": "int(-100..100)"
+      },
+      "kind": "program",
+      "stdin": "{len:rows} {parity}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "test1.txt": "-4 4\n-11 8\n-19 -10\n18 -1\n5 18\n16 -12\n-14 -2\n-9 -6\n13 -20\n13 5\n-4 6\n14 2\n-17 4\n-9 -13\n16 -15\n16 -7\n-14 -15\n8 9\n-6 -20\n2 17\n14 6\n-3 -11\n",
+            "test2.txt": "1 7\n2 7\n3 7",
+            "test3.txt": "1 2\n3 4\n5 6",
+            "test4.txt": "1 10\n2 20\n1 10\n2 20",
+            "test5.txt": "99 88",
+            "test6.txt": ""
+          },
+          "out_files": {},
+          "no_files": false,
+          "stdin": "22 -61\n",
+          "stdout": "19\n"
+        },
+        {
+          "files": {
+            "test1.txt": "18 2\n13 -3\n10 16\n13 11\n11 16\n17 12\n16 -13\n-6 12\n-6 -7\n1 2\n-10 12\n-6 0\n3 -7\n6 19\n-20 1\n-7 1\n17 -6\n10 20\n",
+            "test2.txt": "1 7\n2 7\n3 7",
+            "test3.txt": "1 2\n3 4\n5 6",
+            "test4.txt": "1 10\n2 20\n1 10\n2 20",
+            "test5.txt": "99 88",
+            "test6.txt": ""
+          },
+          "out_files": {},
+          "no_files": false,
+          "stdin": "18 -6\n",
+          "stdout": "15\n"
+        }
+      ]
+    }
+  ]
+}

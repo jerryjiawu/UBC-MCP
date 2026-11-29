@@ -1,0 +1,429 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 Lab Quiz 6 Practice: Strings",
+  "description": "",
+  "settings": {
+    "time_limit_min": 0,
+    "max_attempts": 0,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "Palindrome check",
+      "function": "is_palindrome",
+      "returns": "int",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(1..6, ab)"
+        }
+      ],
+      "edge_cases": [
+        [
+          "a"
+        ],
+        [
+          "abba"
+        ],
+        [
+          "abcba"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "racecar"
+        ]
+      ],
+      "prompt": "Write `is_palindrome` that returns `1` if the null-terminated string `str`\nreads the same forwards and backwards, and `0` otherwise. You may use\n`strlen` (include `<string.h>`).",
+      "reference": "#include <string.h>\n\nint is_palindrome(const char str[])\n{\n    int i = 0, j = (int)strlen(str) - 1;\n    while (i < j) {\n        if (str[i] != str[j]) return 0;\n        i++;\n        j--;\n    }\n    return 1;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "template": "c_is_palindrome",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "str": "str(1..6, ab)"
+      },
+      "file_data": {},
+      "signature": "int is_palindrome(const char str[])",
+      "examples": [
+        {
+          "call": "is_palindrome(\"aabaa\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "is_palindrome(\"aaa\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "is_palindrome(\"a\")",
+          "result": "returns 1"
+        }
+      ]
+    },
+    {
+      "title": "Count a character",
+      "function": "count_char",
+      "returns": "int",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(0..20, abcde)"
+        },
+        {
+          "name": "ch",
+          "type": "char",
+          "input": "choice(\"a\"|\"b\"|\"e\"|\"z\")"
+        }
+      ],
+      "prompt": "Write `count_char` that returns how many times the character `ch` appears in\nthe null-terminated string `str`.",
+      "reference": "int count_char(const char str[], char ch)\n{\n    int count = 0;\n    for (int i = 0; str[i] != '\\0'; i++) {\n        if (str[i] == ch) count++;\n    }\n    return count;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "template": "c_count_char",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "str": "str(0..20, abcde)",
+        "ch": "choice(\"a\"|\"b\"|\"e\"|\"z\")"
+      },
+      "file_data": {},
+      "signature": "int count_char(const char str[], char ch)",
+      "examples": [
+        {
+          "call": "count_char(\"aeaaaabbdedaaaeceacc\", 'z')",
+          "result": "returns 0"
+        },
+        {
+          "call": "count_char(\"abaadcbabccedbcb\", 'a')",
+          "result": "returns 4"
+        },
+        {
+          "call": "count_char(\"\", 'a')",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Convert to upper case",
+      "function": "to_upper_case",
+      "returns": "void",
+      "params": [
+        {
+          "name": "str",
+          "type": "char[]",
+          "input": "str(0..16, text)"
+        }
+      ],
+      "constraints": {
+        "forbid_builtins": [
+          "toupper"
+        ]
+      },
+      "prompt": "Write `to_upper_case` that converts every lowercase letter in the\nnull-terminated string `str` to uppercase, **in place**. Other characters are\nunchanged. Do not use `toupper` -- use the fact that `'a' - 'A'` is the\ndistance between lowercase and uppercase letters.",
+      "reference": "void to_upper_case(char str[])\n{\n    for (int i = 0; str[i] != '\\0'; i++) {\n        if (str[i] >= 'a' && str[i] <= 'z') {\n            str[i] = str[i] - 'a' + 'A';\n        }\n    }\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "template": "c_to_upper",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "edge_cases": [],
+      "inputs": {
+        "str": "str(0..16, text)"
+      },
+      "file_data": {},
+      "signature": "void to_upper_case(char str[])",
+      "examples": [
+        {
+          "call": "to_upper_case(\" ZPfSoeIsbmM U\")",
+          "result": "str = \" ZPFSOEISBMM U\""
+        },
+        {
+          "call": "to_upper_case(\"tMVhnc\")",
+          "result": "str = \"TMVHNC\""
+        },
+        {
+          "call": "to_upper_case(\"\")",
+          "result": "str = \"\""
+        }
+      ]
+    },
+    {
+      "title": "String length without strlen",
+      "prompt": "Write `int my_strlen(const char str[])` that returns the number of characters in `str`, not counting the null terminator. **Do not** call `strlen`; loop until you reach `'\\0'`.",
+      "reference": "int my_strlen(const char str[]) {\n    int n = 0;\n    while (str[n] != '\\0') {\n        n++;\n    }\n    return n;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {
+        "forbid_builtins": [
+          "strlen"
+        ]
+      },
+      "edge_cases": [
+        [
+          ""
+        ]
+      ],
+      "num_tests": 12,
+      "function": "my_strlen",
+      "kind": "function",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(0..20, text)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..20, text)"
+      },
+      "file_data": {},
+      "signature": "int my_strlen(const char str[])",
+      "examples": [
+        {
+          "call": "my_strlen(\"s\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "my_strlen(\"PKyrGmVVum\")",
+          "result": "returns 10"
+        },
+        {
+          "call": "my_strlen(\"\")",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Count vowels",
+      "prompt": "Write `int count_vowels(const char str[])` that returns how many characters in `str` are vowels (`a e i o u`, upper or lower case).",
+      "reference": "#include <ctype.h>\nint count_vowels(const char str[]) {\n    int count = 0;\n    for (int i = 0; str[i] != '\\0'; i++) {\n        char c = tolower(str[i]);\n        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {\n            count++;\n        }\n    }\n    return count;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          ""
+        ],
+        [
+          "AEIOU"
+        ],
+        [
+          "xyz"
+        ]
+      ],
+      "num_tests": 12,
+      "function": "count_vowels",
+      "kind": "function",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(0..25, alpha)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..25, alpha)"
+      },
+      "file_data": {},
+      "signature": "int count_vowels(const char str[])",
+      "examples": [
+        {
+          "call": "count_vowels(\"ie\")",
+          "result": "returns 2"
+        },
+        {
+          "call": "count_vowels(\"LRfVknUwYhxtWYAucH\")",
+          "result": "returns 3"
+        },
+        {
+          "call": "count_vowels(\"\")",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Reverse a string in place",
+      "prompt": "Write `void reverse(char str[])` that reverses `str` **in place** (swap characters from both ends toward the middle). The null terminator must stay at the end.",
+      "reference": "void reverse(char str[]) {\n    int len = 0;\n    while (str[len] != '\\0') len++;\n    for (int i = 0, j = len - 1; i < j; i++, j--) {\n        char tmp = str[i];\n        str[i] = str[j];\n        str[j] = tmp;\n    }\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          ""
+        ],
+        [
+          "a"
+        ],
+        [
+          "ab"
+        ]
+      ],
+      "num_tests": 12,
+      "function": "reverse",
+      "kind": "function",
+      "params": [
+        {
+          "name": "str",
+          "type": "char[]",
+          "input": "str(0..20, alnum)"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..20, alnum)"
+      },
+      "file_data": {},
+      "signature": "void reverse(char str[])",
+      "examples": [
+        {
+          "call": "reverse(\"wnu2eq7Zi2p71wVb8pDk\")",
+          "result": "str = \"kDp8bVw17p2iZ7qe2unw\""
+        },
+        {
+          "call": "reverse(\"kCvJkPPujf6KhCpIR8\")",
+          "result": "str = \"8RIpChK6fjuPPkJvCk\""
+        },
+        {
+          "call": "reverse(\"\")",
+          "result": "str = \"\""
+        }
+      ]
+    },
+    {
+      "title": "Index of first occurrence",
+      "prompt": "Write `int index_of(const char str[], char target)` that returns the index of the **first** occurrence of `target` in `str`, or `-1` if it does not appear.",
+      "reference": "int index_of(const char str[], char target) {\n    for (int i = 0; str[i] != '\\0'; i++) {\n        if (str[i] == target) return i;\n    }\n    return -1;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          "",
+          "a"
+        ]
+      ],
+      "num_tests": 12,
+      "function": "index_of",
+      "kind": "function",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(0..15, abcde)"
+        },
+        {
+          "name": "target",
+          "type": "char",
+          "input": "choice(a|c|e|z)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..15, abcde)",
+        "target": "choice(a|c|e|z)"
+      },
+      "file_data": {},
+      "signature": "int index_of(const char str[], char target)",
+      "examples": [
+        {
+          "call": "index_of(\"cadabebecdedbc\", 'z')",
+          "result": "returns -1"
+        },
+        {
+          "call": "index_of(\"cbeecde\", 'e')",
+          "result": "returns 2"
+        },
+        {
+          "call": "index_of(\"\", 'a')",
+          "result": "returns -1"
+        }
+      ]
+    },
+    {
+      "title": "Digit string to integer",
+      "prompt": "Write `int digits_to_int(const char str[])` where `str` contains only the digits `0`-`9` (at least one). Return its integer value, e.g. `\"407\"` returns `407`. **Do not** use `atoi`; use `str[i] - '0'`.",
+      "reference": "int digits_to_int(const char str[]) {\n    int value = 0;\n    for (int i = 0; str[i] != '\\0'; i++) {\n        value = value * 10 + (str[i] - '0');\n    }\n    return value;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "forbid_builtins": [
+          "atoi",
+          "strtol",
+          "sscanf"
+        ]
+      },
+      "edge_cases": [
+        [
+          "0"
+        ],
+        [
+          "000123"
+        ]
+      ],
+      "num_tests": 12,
+      "function": "digits_to_int",
+      "kind": "function",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(1..6, digits)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(1..6, digits)"
+      },
+      "file_data": {},
+      "signature": "int digits_to_int(const char str[])",
+      "examples": [
+        {
+          "call": "digits_to_int(\"773\")",
+          "result": "returns 773"
+        },
+        {
+          "call": "digits_to_int(\"3\")",
+          "result": "returns 3"
+        },
+        {
+          "call": "digits_to_int(\"0\")",
+          "result": "returns 0"
+        }
+      ]
+    }
+  ]
+}

@@ -12,3 +12,5 @@ gmail_token.json
 .rag_cache.npz
 prairie_practice/data/
 .ssh_known_hosts
+exercise_history.json
+screentime_state.json

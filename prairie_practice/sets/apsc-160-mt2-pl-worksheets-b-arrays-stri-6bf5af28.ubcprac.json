@@ -1,0 +1,1884 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 PL Worksheets B: Arrays + Strings",
+  "description": "",
+  "settings": {
+    "time_limit_min": 0,
+    "max_attempts": 0,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "WS17.2. Array Elements over Threshold",
+      "prompt": "Complete the program to print the count of array values strictly above THRESHOLD. Practice I/O variation: read SIZE and THRESHOLD, followed by SIZE integers, instead of the initializer below. Print just the count and a newline. SIZE is 1..30; values and threshold are -100..100.\n\nSource: APSC 160 PrairieLearn WS17.2 (instance_question 759257616).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#define SIZE 10\n#define THRESHOLD 5\nint main(void) {\n    int data[] = { -5, -7, 3, 1, 0, 23, -14, 35, 12, 16 };\n    /* Complete this program; adapt the initializer to stdin for practice. */\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\nint main(void){int size,threshold,data[30],count=0;scanf(\"%d%d\",&size,&threshold);for(int i=0;i<size;i++){scanf(\"%d\",&data[i]);if(data[i]>threshold)count++;}printf(\"%d\\n\",count);return 0;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            -5,
+            -7,
+            3,
+            1,
+            0,
+            23,
+            -14,
+            35,
+            12,
+            16
+          ],
+          5
+        ],
+        [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "data": "list[int(-100..100)](1..30)",
+        "threshold": "int(-100..100)"
+      },
+      "kind": "program",
+      "stdin": "{len:data} {threshold}\n{data}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "20 -13\n-25 30 29 -46 -57 27 24 37 51 -9 -93 -56 -72 94 53 60 -13 42 84 53\n",
+          "stdout": "13\n"
+        },
+        {
+          "stdin": "29 22\n-93 32 65 50 76 66 -77 -95 -37 -15 96 -16 -96 -66 97 -31 55 67 25 96 -54 34 71 30 -97 80 -14 -11 41\n",
+          "stdout": "16\n"
+        }
+      ]
+    },
+    {
+      "title": "WS17.3. Maximum Value of Array",
+      "prompt": "Print the largest value in an integer array. Practice I/O variation: read SIZE then SIZE integers rather than the initializer below. Print just the maximum and a newline. SIZE is 1..30 and values are -1000..1000; handle arrays containing only negative values.\n\nSource: APSC 160 PrairieLearn WS17.3 (instance_question 759257617).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#define SIZE 10\nint main(void) {\n    int data[] = { -5, -7, 3, 1, 0, 23, -14, 35, 12, 16 };\n    int index = 0;\n    int maxVal = /* Think carefully about how to initialize this variable. */\n    /* Complete this program; adapt the initializer to stdin for practice. */\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\nint main(void){int n,x,maxVal;scanf(\"%d%d\",&n,&maxVal);for(int i=1;i<n;i++){scanf(\"%d\",&x);if(x>maxVal)maxVal=x;}printf(\"%d\\n\",maxVal);return 0;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            -5,
+            -7,
+            -3,
+            -1
+          ]
+        ],
+        [
+          [
+            0
+          ]
+        ],
+        [
+          [
+            5,
+            5
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "data": "list[int(-1000..1000)](1..30)"
+      },
+      "kind": "program",
+      "stdin": "{len:data}\n{data}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "27\n567 913 151 996 -182 -161 -573 298 -188 -519 541 -994 75 -732 -828 -999 213 982 807 -842 -297 612 733 132 -797 45 658\n",
+          "stdout": "996\n"
+        },
+        {
+          "stdin": "16\n412 643 -157 -135 -763 -388 704 154 775 971 274 -320 372 957 896 -920\n",
+          "stdout": "971\n"
+        }
+      ]
+    },
+    {
+      "title": "WS17.4. Histogram",
+      "prompt": "Read integers until -1. Count only values 1..100 into ten bins (1..10, 11..20, ..., 91..100); ignore out-of-range values, as in the source example containing 121. Do not store every input: store just the ten counters. Implement and call void printRow(char ch, int count) to print count copies of ch. Print ten histogram lines with labels using printf(\"%2d - %3d: \", low, high), then that bin's stars and a newline. For local grading, omit unspecified input prompts; preserve the illustrated histogram spacing.\n\nSource: APSC 160 PrairieLearn WS17.4 (instance_question 759257618).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    /* Complete this program */\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\nvoid printRow(char ch,int count){for(int i=0;i<count;i++)putchar(ch);}\nint main(void){int bins[10]={0},num;while(scanf(\"%d\",&num)==1&&num!=-1){if(num>=1&&num<=100)bins[(num-1)/10]++;}for(int i=0;i<10;i++){printf(\"%2d - %3d: \",i*10+1,(i+1)*10);printRow('*',bins[i]);putchar('\\n');}return 0;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "printRow"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            121,
+            45,
+            63,
+            12,
+            6,
+            89,
+            65,
+            41,
+            27,
+            18,
+            77,
+            54,
+            45,
+            44
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            1,
+            10,
+            11,
+            20,
+            90,
+            91,
+            100,
+            101
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "nums": "list[int(0..130)](0..40)"
+      },
+      "kind": "program",
+      "stdin": "{nums}\n-1\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "104 65 106 19 24 20 68 16 14 75 77 88 60 5 3 125 30 59 60 9 115 72 27 36 68 25 33 2 96 88 16 110 106 7 69 46 129 92\n-1\n",
+          "stdout": " 1 -  10: *****\n11 -  20: *****\n21 -  30: ****\n31 -  40: **\n41 -  50: *\n51 -  60: ***\n61 -  70: ****\n71 -  80: ***\n81 -  90: **\n91 - 100: **\n"
+        },
+        {
+          "stdin": "37 125 68 47 116 77 96 107 95 127 39 72 61 9 101 38\n-1\n",
+          "stdout": " 1 -  10: *\n11 -  20: \n21 -  30: \n31 -  40: ***\n41 -  50: *\n51 -  60: \n61 -  70: **\n71 -  80: **\n81 -  90: \n91 - 100: **\n"
+        }
+      ]
+    },
+    {
+      "title": "WS18.2. Count Even Elements",
+      "prompt": "Write numOfEvenEntries: return how many array entries are exactly divisible by 2. Zero and negative even values count. Do not change the array; no main is needed.\n\nSource: APSC 160 PrairieLearn WS18.2 (instance_question 759297831).\n\nStarter code skeleton:\n```c\nint numOfEvenEntries(int array[], int size) {\n  /* Complete your program */\n}\n```",
+      "reference": "int numOfEvenEntries(int array[],int size){int n=0;for(int i=0;i<size;i++)if(array[i]%2==0)n++;return n;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            0,
+            -2,
+            -3,
+            4
+          ]
+        ],
+        [
+          []
+        ]
+      ],
+      "num_tests": 18,
+      "function": "numOfEvenEntries",
+      "kind": "function",
+      "params": [
+        {
+          "name": "array",
+          "type": "int[]",
+          "input": "list[int(-100..100)](0..25)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "array"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "array": "list[int(-100..100)](0..25)"
+      },
+      "file_data": {},
+      "signature": "int numOfEvenEntries(int array[], int size)",
+      "examples": [
+        {
+          "call": "numOfEvenEntries({77, -78, -81, 57, 96, -51, 56, -18, 69, -33, 81, 40, -62, -75, -9, 26, -35, -10, -6, -65, -20, 62, 100}, 23)",
+          "result": "returns 12; array = {77, -78, -81, 57, 96, -51, 56, -18, 69, -33, 81, 40, -62, -75, -9, 26, -35, -10, -6, -65, -20, 62, 100}"
+        },
+        {
+          "call": "numOfEvenEntries({-10, 33, 98, 53, 19, -83, -66, -35, -6, -37, 34, -28, 38, -74, 79, -70, -62, 49, -52, 47, 19}, 21)",
+          "result": "returns 11; array = {-10, 33, 98, 53, 19, -83, -66, -35, -6, -37, 34, -28, 38, -74, 79, -70, -62, 49, -52, 47, 19}"
+        },
+        {
+          "call": "numOfEvenEntries({0, -2, -3, 4}, 4)",
+          "result": "returns 3; array = {0, -2, -3, 4}"
+        }
+      ]
+    },
+    {
+      "title": "WS18.3. Search for Element in Array",
+      "prompt": "Return the smallest index at which toFind appears in array; return -1 if absent. Do not change the array or write main.\n\nSource: APSC 160 PrairieLearn WS18.3 (instance_question 759297834).\n\nStarter code skeleton:\n```c\nint search(int array[], int size, int toFind) {\n    /* Complete the program */\n}\n```",
+      "reference": "int search(int array[],int size,int toFind){for(int i=0;i<size;i++)if(array[i]==toFind)return i;return -1;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            3,
+            6,
+            2,
+            6,
+            4,
+            8
+          ],
+          6
+        ],
+        [
+          [],
+          0
+        ],
+        [
+          [
+            3,
+            6,
+            7,
+            12,
+            14
+          ],
+          12
+        ]
+      ],
+      "num_tests": 18,
+      "function": "search",
+      "kind": "function",
+      "params": [
+        {
+          "name": "array",
+          "type": "int[]",
+          "input": "list[int(-12..12)](0..25)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "array"
+        },
+        {
+          "name": "toFind",
+          "type": "int",
+          "input": "int(-12..12)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "array": "list[int(-12..12)](0..25)",
+        "toFind": "int(-12..12)"
+      },
+      "file_data": {},
+      "signature": "int search(int array[], int size, int toFind)",
+      "examples": [
+        {
+          "call": "search({12, -12, -10, -3, 3, -2, 6, 0, 0, 7, 0, -9, 10, 2}, 14, 0)",
+          "result": "returns 7; array = {12, -12, -10, -3, 3, -2, 6, 0, 0, 7, 0, -9, 10, 2}"
+        },
+        {
+          "call": "search({-7, -4, 7, -1, 3, -8}, 6, -5)",
+          "result": "returns -1; array = {-7, -4, 7, -1, 3, -8}"
+        },
+        {
+          "call": "search({3, 6, 2, 6, 4, 8}, 6, 6)",
+          "result": "returns 1; array = {3, 6, 2, 6, 4, 8}"
+        }
+      ]
+    },
+    {
+      "title": "WS18.4. Duplicate Elements in Two Arrays",
+      "prompt": "Return the number of elements in array1 that also appear in array2. There are no duplicates within either array. Do not change either array. PrairieLearn links search from the previous question; here paste the provided helper below into your submission as well, then implement compare_arrays using it.\n\nProvided helper:\n```c\nint search(int array[],int size,int toFind){for(int i=0;i<size;i++)if(array[i]==toFind)return i;return -1;}\n```\n\nSource: APSC 160 PrairieLearn WS18.4 (instance_question 759297833).\n\nStarter code skeleton:\n```c\nint search(int array[], int size, int toFind);\nint compare_arrays(int array1[], int size1, int array2[], int size2) {\n    /* Complete the program */\n}\n```",
+      "reference": "int search(int array[],int size,int toFind){for(int i=0;i<size;i++)if(array[i]==toFind)return i;return -1;}\nint compare_arrays(int array1[],int size1,int array2[],int size2){int n=0;for(int i=0;i<size1;i++)if(search(array2,size2,array1[i])!=-1)n++;return n;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "search"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            3,
+            6,
+            1,
+            2,
+            -4
+          ],
+          [
+            7,
+            9,
+            -1,
+            2,
+            6,
+            8
+          ]
+        ],
+        [
+          [
+            4,
+            7,
+            11
+          ],
+          [
+            -1,
+            3,
+            12
+          ]
+        ],
+        [
+          [],
+          []
+        ]
+      ],
+      "num_tests": 18,
+      "function": "compare_arrays",
+      "kind": "function",
+      "params": [
+        {
+          "name": "array1",
+          "type": "int[]",
+          "input": "sortedlist[int(-30..30)](0..18)"
+        },
+        {
+          "name": "size1",
+          "type": "int",
+          "size_of": "array1"
+        },
+        {
+          "name": "array2",
+          "type": "int[]",
+          "input": "sortedlist[int(-30..30)](0..18)"
+        },
+        {
+          "name": "size2",
+          "type": "int",
+          "size_of": "array2"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "array1": "sortedlist[int(-30..30)](0..18)",
+        "array2": "sortedlist[int(-30..30)](0..18)"
+      },
+      "file_data": {},
+      "signature": "int compare_arrays(int array1[], int size1, int array2[], int size2)",
+      "examples": [
+        {
+          "call": "compare_arrays({-26, -25, -24, -15, -9, -6, 0, 2, 25, 29}, 10, {-22, -17, -16, -13, -11, -9, -6, -3, -2, -1, 6, 8, 17, 19, 25, 26, 28, 30}, 18)",
+          "result": "returns 3; array1 = {-26, -25, -24, -15, -9, -6, 0, 2, 25, 29}; array2 = {-22, -17, -16, -13, -11, -9, -6, -3, -2, -1, 6, 8, 17, 19, 25, 26, 28, 30}"
+        },
+        {
+          "call": "compare_arrays({-7, 25}, 2, {-27, -24, -17, -16, -9, 3, 7, 14, 15, 22, 25, 26, 30}, 13)",
+          "result": "returns 1; array1 = {-7, 25}; array2 = {-27, -24, -17, -16, -9, 3, 7, 14, 15, 22, 25, 26, 30}"
+        },
+        {
+          "call": "compare_arrays({3, 6, 1, 2, -4}, 5, {7, 9, -1, 2, 6, 8}, 6)",
+          "result": "returns 2; array1 = {3, 6, 1, 2, -4}; array2 = {7, 9, -1, 2, 6, 8}"
+        }
+      ]
+    },
+    {
+      "title": "WS19.1. Copy Positive Values",
+      "prompt": "Copy data into nonNeg, replacing each negative element with 0. Preserve all nonnegative values and do not change data. nonNeg has space for size elements; return nothing.\n\nSource: APSC 160 PrairieLearn WS19.1 (instance_question 765019443).\n\nStarter code skeleton:\n```c\nvoid copyNonNeg(int data[], int size, int nonNeg[]) {\n    /* Your code here */\n}\n```",
+      "reference": "void copyNonNeg(int data[],int size,int nonNeg[]){for(int i=0;i<size;i++)nonNeg[i]=data[i]<0?0:data[i];}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            4,
+            -3,
+            2,
+            7,
+            0,
+            -1,
+            9
+          ]
+        ],
+        [
+          []
+        ]
+      ],
+      "num_tests": 18,
+      "function": "copyNonNeg",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[]",
+          "input": "list[int(-100..100)](0..25)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        },
+        {
+          "name": "nonNeg",
+          "type": "int[]",
+          "out_len": "data"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "list[int(-100..100)](0..25)"
+      },
+      "file_data": {},
+      "signature": "void copyNonNeg(int data[], int size, int nonNeg[])",
+      "examples": [
+        {
+          "call": "copyNonNeg({55, 57, -89, 82, 73, -36, 22, 41, -43, -89, -76, 43, -99, -9, 17, 6, 3, 22, -19, -29, -56, -95, 41, 74}, 24, nonNeg)",
+          "result": "data = {55, 57, -89, 82, 73, -36, 22, 41, -43, -89, -76, 43, -99, -9, 17, 6, 3, 22, -19, -29, -56, -95, 41, 74}; nonNeg = {55, 57, 0, 82, 73, 0, 22, 41, 0, 0, 0, 43, 0, 0, 17, 6, 3, 22, 0, 0, 0, 0, 41, 74}"
+        },
+        {
+          "call": "copyNonNeg({0, -10, -95, -86, 61, -77, -12, -72, -100, 4, 25, 48, 42, 62, 79, 17, 48, 67, 27, -12, 11, 86, 41, -84, 71}, 25, nonNeg)",
+          "result": "data = {0, -10, -95, -86, 61, -77, -12, -72, -100, 4, 25, 48, 42, 62, 79, 17, 48, 67, 27, -12, 11, 86, 41, -84, 71}; nonNeg = {0, 0, 0, 0, 61, 0, 0, 0, 0, 4, 25, 48, 42, 62, 79, 17, 48, 67, 27, 0, 11, 86, 41, 0, 71}"
+        },
+        {
+          "call": "copyNonNeg({4, -3, 2, 7, 0, -1, 9}, 7, nonNeg)",
+          "result": "data = {4, -3, 2, 7, 0, -1, 9}; nonNeg = {4, 0, 2, 7, 0, 0, 9}"
+        }
+      ]
+    },
+    {
+      "title": "WS19.2. Normalize Data",
+      "prompt": "Write normalizeArray. For each original x, write (x - xmin)/(xmax - xmin) to normalized. data contains at least two distinct values; leave data unchanged. Use getMinimum and getMaximum. These helpers were linked by PrairieLearn; paste the provided definitions into your submission here.\n\nProvided helpers:\n```c\ndouble getMinimum(double data[],int size){double v=data[0];for(int i=1;i<size;i++)if(data[i]<v)v=data[i];return v;}\ndouble getMaximum(double data[],int size){double v=data[0];for(int i=1;i<size;i++)if(data[i]>v)v=data[i];return v;}\n```\n\nSource: APSC 160 PrairieLearn WS19.2 (instance_question 765019439).\n\nStarter code skeleton:\n```c\ndouble getMinimum(double data[], int size);\ndouble getMaximum(double data[], int size);\nvoid normalizeArray(double data[], int size, double normalized[]) {\n    /* Complete the program */\n}\n```",
+      "reference": "double getMinimum(double data[],int size){double v=data[0];for(int i=1;i<size;i++)if(data[i]<v)v=data[i];return v;}\ndouble getMaximum(double data[],int size){double v=data[0];for(int i=1;i<size;i++)if(data[i]>v)v=data[i];return v;}\nvoid normalizeArray(double data[],int size,double normalized[]){double lo=getMinimum(data,size),hi=getMaximum(data,size);for(int i=0;i<size;i++)normalized[i]=(data[i]-lo)/(hi-lo);}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "getMinimum",
+          "getMaximum"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            4.0,
+            -3.0,
+            8.0,
+            2.0
+          ]
+        ],
+        [
+          [
+            0.25,
+            -0.5,
+            1.75
+          ]
+        ],
+        [
+          [
+            10.0,
+            0.0
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "function": "normalizeArray",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "double[]",
+          "input": "sortedlist[int(-100..100)](2..20)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        },
+        {
+          "name": "normalized",
+          "type": "double[]",
+          "out_len": "data"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "sortedlist[int(-100..100)](2..20)"
+      },
+      "file_data": {},
+      "signature": "void normalizeArray(double data[], int size, double normalized[])",
+      "examples": [
+        {
+          "call": "normalizeArray({-94, -83, -80, -68, -46, -40, -13, -12, 15, 26, 43, 55, 57, 65, 67, 78, 84, 85, 87, 100}, 20, normalized)",
+          "result": "data = {-94, -83, -80, -68, -46, -40, -13, -12, 15, 26, 43, 55, 57, 65, 67, 78, 84, 85, 87, 100}; normalized = {0, 0.056701, 0.0721649, 0.134021, 0.247423, 0.278351, 0.417526, 0.42268, 0.561856, 0.618557, 0.706186, 0.768041, 0.778351, 0.819588, 0.829897, 0.886598, 0.917526, 0.92268, 0.93299, 1}"
+        },
+        {
+          "call": "normalizeArray({-29, -6, 42, 62}, 4, normalized)",
+          "result": "data = {-29, -6, 42, 62}; normalized = {0, 0.252747, 0.78022, 1}"
+        },
+        {
+          "call": "normalizeArray({4, -3, 8, 2}, 4, normalized)",
+          "result": "data = {4, -3, 8, 2}; normalized = {0.636364, 0, 1, 0.454545}"
+        }
+      ]
+    },
+    {
+      "title": "WS19.3. Index of Smallest Element",
+      "prompt": "Return the index of the smallest element from startIndex through size-1 inclusive. Search left to right and retain the first index on a tie. startIndex is valid; leave data unchanged.\n\nSource: APSC 160 PrairieLearn WS19.3 (instance_question 765019441).\n\nStarter code skeleton:\n```c\nint indexOfSmallest(int data[], int size, int startIndex) {\n    /* Complete the program */\n}\n```",
+      "reference": "int indexOfSmallest(int data[],int size,int startIndex){int k=startIndex;for(int i=startIndex+1;i<size;i++)if(data[i]<data[k])k=i;return k;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            4,
+            -1,
+            3,
+            8,
+            7,
+            2,
+            9
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            -1,
+            3,
+            8,
+            7,
+            2,
+            9
+          ],
+          2
+        ],
+        [
+          [
+            5,
+            2,
+            2,
+            9
+          ],
+          1
+        ],
+        [
+          [
+            8,
+            7,
+            6,
+            5
+          ],
+          3
+        ]
+      ],
+      "num_tests": 18,
+      "function": "indexOfSmallest",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[]",
+          "input": "list[int(-50..50)](4..25)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        },
+        {
+          "name": "startIndex",
+          "type": "int",
+          "input": "int(0..3)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "list[int(-50..50)](4..25)",
+        "startIndex": "int(0..3)"
+      },
+      "file_data": {},
+      "signature": "int indexOfSmallest(int data[], int size, int startIndex)",
+      "examples": [
+        {
+          "call": "indexOfSmallest({-30, -32, 2, -21, 5, 3, -13}, 7, 0)",
+          "result": "returns 1; data = {-30, -32, 2, -21, 5, 3, -13}"
+        },
+        {
+          "call": "indexOfSmallest({-9, 2, 10, 0, 47, -36, -16}, 7, 3)",
+          "result": "returns 5; data = {-9, 2, 10, 0, 47, -36, -16}"
+        },
+        {
+          "call": "indexOfSmallest({4, -1, 3, 8, 7, 2, 9}, 7, 0)",
+          "result": "returns 1; data = {4, -1, 3, 8, 7, 2, 9}"
+        }
+      ]
+    },
+    {
+      "title": "WS19.4. Selection Sort",
+      "prompt": "Sort data into ascending order in place using selection sort: for each startIndex find the smallest element in the remaining suffix and swap it into place. Use indexOfSmallest from the previous exercise. Paste this helper into your local submission because PrairieLearn's automatic linking is unavailable here.\n\nProvided helper:\n```c\nint indexOfSmallest(int data[],int size,int startIndex){int k=startIndex;for(int i=startIndex+1;i<size;i++)if(data[i]<data[k])k=i;return k;}\n```\n\nSource: APSC 160 PrairieLearn WS19.4 (instance_question 765019442).\n\nStarter code skeleton:\n```c\nint indexOfSmallest(int data[], int size, int startIndex);\nvoid sort(int data[], int size) {\n    /* Complete the program */\n}\n```",
+      "reference": "int indexOfSmallest(int data[],int size,int startIndex){int k=startIndex;for(int i=startIndex+1;i<size;i++)if(data[i]<data[k])k=i;return k;}\nvoid sort(int data[],int size){for(int i=0;i<size;i++){int k=indexOfSmallest(data,size,i),t=data[i];data[i]=data[k];data[k]=t;}}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "indexOfSmallest"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            3,
+            1,
+            3,
+            -2,
+            0
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "function": "sort",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[]",
+          "input": "list[int(-100..100)](0..25)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "list[int(-100..100)](0..25)"
+      },
+      "file_data": {},
+      "signature": "void sort(int data[], int size)",
+      "examples": [
+        {
+          "call": "sort({-24, 8, 47, 22, -30, -80, 64, 87, 90, 0, 76, -86, 29, 87, 76, -30, -76, 38, -50, 47, 8}, 21)",
+          "result": "data = {-86, -80, -76, -50, -30, -30, -24, 0, 8, 8, 22, 29, 38, 47, 47, 64, 76, 76, 87, 87, 90}"
+        },
+        {
+          "call": "sort({0, -73, 8, -66, -12, -82, 68, 84, 81, 38, 82, 37, -84, 46, -11, -59, -97, 17, -38, 69, 91, -47, 77, -85}, 24)",
+          "result": "data = {-97, -85, -84, -82, -73, -66, -59, -47, -38, -12, -11, 0, 8, 17, 37, 38, 46, 68, 69, 77, 81, 82, 84, 91}"
+        },
+        {
+          "call": "sort({3, 1, 3, -2, 0}, 5)",
+          "result": "data = {-2, 0, 1, 3, 3}"
+        }
+      ]
+    },
+    {
+      "title": "WS19.5. Distance between Two Arrays",
+      "prompt": "Return the smallest absolute difference between any element from dataA and any element from dataB. Both arrays are nonempty; leave them unchanged. This is NOT a sum of pairwise differences. You may use abs from stdlib.h.\n\nSource: APSC 160 PrairieLearn WS19.5 (instance_question 765019440).\n\nStarter code skeleton:\n```c\n#include <stdlib.h>\nint distance(int dataA[], int sizeA, int dataB[], int sizeB) {\n    /* Continue your program */\n}\n```",
+      "reference": "#include <stdlib.h>\nint distance(int dataA[],int sizeA,int dataB[],int sizeB){int best=abs(dataA[0]-dataB[0]);for(int i=0;i<sizeA;i++)for(int j=0;j<sizeB;j++){int d=abs(dataA[i]-dataB[j]);if(d<best)best=d;}return best;}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            3,
+            4,
+            1
+          ],
+          [
+            7,
+            9,
+            6,
+            -3
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            -1000
+          ],
+          [
+            1000
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "function": "distance",
+      "kind": "function",
+      "params": [
+        {
+          "name": "dataA",
+          "type": "int[]",
+          "input": "list[int(-1000..1000)](1..20)"
+        },
+        {
+          "name": "sizeA",
+          "type": "int",
+          "size_of": "dataA"
+        },
+        {
+          "name": "dataB",
+          "type": "int[]",
+          "input": "list[int(-1000..1000)](1..20)"
+        },
+        {
+          "name": "sizeB",
+          "type": "int",
+          "size_of": "dataB"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "dataA": "list[int(-1000..1000)](1..20)",
+        "dataB": "list[int(-1000..1000)](1..20)"
+      },
+      "file_data": {},
+      "signature": "int distance(int dataA[], int sizeA, int dataB[], int sizeB)",
+      "examples": [
+        {
+          "call": "distance({38, 766, -128, -585, 111, -977, -211}, 7, {263, 482, -898, -558, -952, 1000, 587, 567, 197}, 9)",
+          "result": "returns 25; dataA = {38, 766, -128, -585, 111, -977, -211}; dataB = {263, 482, -898, -558, -952, 1000, 587, 567, 197}"
+        },
+        {
+          "call": "distance({-385, 785, -118, 248, -569}, 5, {-691, 766, 686, 250, 743, 786, -551, -346}, 8)",
+          "result": "returns 1; dataA = {-385, 785, -118, 248, -569}; dataB = {-691, 766, 686, 250, 743, 786, -551, -346}"
+        },
+        {
+          "call": "distance({3, 4, 1}, 3, {7, 9, 6, -3}, 4)",
+          "result": "returns 2; dataA = {3, 4, 1}; dataB = {7, 9, 6, -3}"
+        }
+      ]
+    },
+    {
+      "title": "WS22.1. Count the vowels \u2014 Part A: countVowels",
+      "prompt": "Part A: implement countVowels(const char s[]) to count a/e/i/o/u in either case. Stop at the null terminator, not a space or a fixed size. Do not modify s. This problem grades the function only; the separate Part B problem grades the keyboard program.\n\nSource: APSC 160 PrairieLearn WS22.1 (instance_question 777819696).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <ctype.h>\n#define WORDMAX 50\nint countVowels(const char s[]);\nint main(void) {\n    char word[WORDMAX];\n    printf(\"Enter a word: \");\n    /* read the word safely, then print the result */\n    return 0;\n}\nint countVowels(const char s[]) {\n    /* your code here */\n}\n```",
+      "reference": "#include <ctype.h>\nint countVowels(const char s[]){int n=0;for(int i=0;s[i]!='\\0';i++){int c=tolower((unsigned char)s[i]);if(c=='a'||c=='e'||c=='i'||c=='o'||c=='u')n++;}return n;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          "Hello World"
+        ],
+        [
+          "APSC 160"
+        ],
+        [
+          "Queue"
+        ],
+        [
+          "rhythm"
+        ],
+        [
+          ""
+        ]
+      ],
+      "num_tests": 18,
+      "function": "countVowels",
+      "kind": "function",
+      "params": [
+        {
+          "name": "s",
+          "type": "const char[]",
+          "input": "str(0..60, text)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "s": "str(0..60, text)"
+      },
+      "file_data": {},
+      "signature": "int countVowels(const char s[])",
+      "examples": [
+        {
+          "call": "countVowels(\"LbOlWD T NZLmZLAcvkiaBKuDXCeX\")",
+          "result": "returns 6"
+        },
+        {
+          "call": "countVowels(\"y DrDT vBtazxTfhnUtYPLDFFfkowwCKghxQcnTNxx\")",
+          "result": "returns 3"
+        },
+        {
+          "call": "countVowels(\"Hello World\")",
+          "result": "returns 3"
+        }
+      ]
+    },
+    {
+      "title": "WS22.1. Count the vowels \u2014 Part B: keyboard program",
+      "prompt": "Part B: complete main and countVowels. Read one word into char word[50] safely with a width-limited scanf. Print exactly the prompt Enter a word: followed by a result line in the form \"Engineering\" has 5 vowels. (with double quotes around the actual word). Do not print an extra newline after the prompt. This problem grades main; Part A separately tests strings including spaces and the empty string.\n\nSource: APSC 160 PrairieLearn WS22.1 (instance_question 777819696).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <ctype.h>\n#define WORDMAX 50\nint countVowels(const char s[]);\nint main(void) {\n    char word[WORDMAX];\n    printf(\"Enter a word: \");\n    /* read the word safely, then print the result */\n    return 0;\n}\nint countVowels(const char s[]) {\n    /* your code here */\n}\n```",
+      "reference": "#include <stdio.h>\n#include <ctype.h>\nint countVowels(const char s[]){int n=0;for(int i=0;s[i]!='\\0';i++){int c=tolower((unsigned char)s[i]);if(c=='a'||c=='e'||c=='i'||c=='o'||c=='u')n++;}return n;}\nint main(void){char word[50];printf(\"Enter a word: \");if(scanf(\"%49s\",word)==1)printf(\"\\\"%s\\\" has %d vowels.\\n\",word,countVowels(word));return 0;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          "Engineering"
+        ],
+        [
+          "rhythm"
+        ],
+        [
+          "AEIOU"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "word": "str(1..49, alpha)"
+      },
+      "kind": "program",
+      "stdin": "{word}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "edIiVJbhjxwLyZxYIuRoYCaSbLFyWbV\n",
+          "stdout": "Enter a word: \"edIiVJbhjxwLyZxYIuRoYCaSbLFyWbV\" has 7 vowels.\n"
+        },
+        {
+          "stdin": "ZdTHbwPcmPhucxPrNbVmBXXtfjXJGV\n",
+          "stdout": "Enter a word: \"ZdTHbwPcmPhucxPrNbVmBXXtfjXJGV\" has 1 vowels.\n"
+        }
+      ]
+    },
+    {
+      "title": "WS22.2. Your own safe string copy",
+      "prompt": "Implement safeCopy. Copy at most size-1 characters from src to dst and always append a null terminator. size is at least 1; src may be empty or longer than dst. Do not modify src. Do not use any string.h functions. Local tests allocate at least 32 bytes for dst and pass size in 1..32.\n\nSource: APSC 160 PrairieLearn WS22.2 (instance_question 777819694).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\nvoid safeCopy(char dst[], int size, const char src[]);\nint main(void) {\n    char d[10];\n    safeCopy(d, 10, \"sensor\");\n    printf(\"[%s]\\n\", d); /* expected: [sensor] */\n    safeCopy(d, 6, \"sensor\");\n    printf(\"[%s]\\n\", d); /* expected: [senso] */\n    /* add the other test cases from the table */\n    return 0;\n}\nvoid safeCopy(char dst[], int size, const char src[]) {\n    /* your code here */\n}\n```",
+      "reference": "void safeCopy(char dst[],int size,const char src[]){int k=0;while(k<size-1&&src[k]){dst[k]=src[k];k++;}dst[k]='\\0';}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {
+        "forbid_builtins": [
+          "strcpy",
+          "strncpy",
+          "strlen",
+          "memcpy",
+          "memmove",
+          "strcat",
+          "snprintf"
+        ]
+      },
+      "edge_cases": [
+        [
+          10,
+          "sensor"
+        ],
+        [
+          7,
+          "sensor"
+        ],
+        [
+          6,
+          "sensor"
+        ],
+        [
+          1,
+          "sensor"
+        ],
+        [
+          1,
+          ""
+        ]
+      ],
+      "num_tests": 18,
+      "function": "safeCopy",
+      "kind": "function",
+      "params": [
+        {
+          "name": "dst",
+          "type": "char[]",
+          "capacity": 32
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "input": "int(1..32)"
+        },
+        {
+          "name": "src",
+          "type": "const char[]",
+          "input": "str(0..60, text)"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "size": "int(1..32)",
+        "src": "str(0..60, text)"
+      },
+      "file_data": {},
+      "signature": "void safeCopy(char dst[], int size, const char src[])",
+      "examples": [
+        {
+          "call": "safeCopy(dst, 30, \"svyH\")",
+          "result": "dst = \"svyH\""
+        },
+        {
+          "call": "safeCopy(dst, 8, \"Qk\")",
+          "result": "dst = \"Qk\""
+        },
+        {
+          "call": "safeCopy(dst, 10, \"sensor\")",
+          "result": "dst = \"sensor\""
+        }
+      ]
+    },
+    {
+      "title": "WS22.3. Make a safe file name",
+      "prompt": "Clean s in place, from left to right. Replace each space with underscore; keep letters converted to lowercase; keep digits, underscore and period unchanged; remove all other characters. Null-terminate the possibly shorter string. Do not collapse multiple spaces or remove existing underscores/periods.\n\nSource: APSC 160 PrairieLearn WS22.3 (instance_question 777819698).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <ctype.h>\n#define NAMEMAX 50\nvoid makeSafeName(char s[]);\nint main(void) {\n    char test1[] = \"My Data (run 2)\";\n    char word[NAMEMAX];\n    makeSafeName(test1);\n    printf(\"[%s]\\n\", test1);\n    printf(\"Enter a name (one word): \");\n    if (scanf(\"%49s\", word) == 1) {\n        makeSafeName(word);\n        printf(\"Safe name: %s\\n\", word);\n    }\n    return 0;\n}\nvoid makeSafeName(char s[]) {\n    /* your code here */\n}\n```",
+      "reference": "#include <ctype.h>\nvoid makeSafeName(char s[]){int w=0;for(int r=0;s[r];r++){unsigned char c=(unsigned char)s[r];if(c==' ')s[w++]='_';else if(isalpha(c))s[w++]=(char)tolower(c);else if(isdigit(c)||c=='_'||c=='.')s[w++]=(char)c;}s[w]='\\0';}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          "My Data (run 2)"
+        ],
+        [
+          "Run 3.txt"
+        ],
+        [
+          "a--b!"
+        ],
+        [
+          ""
+        ],
+        [
+          "   "
+        ],
+        [
+          "A_Z.19!"
+        ]
+      ],
+      "num_tests": 18,
+      "function": "makeSafeName",
+      "kind": "function",
+      "params": [
+        {
+          "name": "s",
+          "type": "char[]",
+          "input": "str(0..70, text)"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "s": "str(0..70, text)"
+      },
+      "file_data": {},
+      "signature": "void makeSafeName(char s[])",
+      "examples": [
+        {
+          "call": "makeSafeName(\"HvJQvqjGnrqBREdiX\")",
+          "result": "s = \"hvjqvqjgnrqbredix\""
+        },
+        {
+          "call": "makeSafeName(\"LVcaKtsJSm rygcWWUaq\")",
+          "result": "s = \"lvcaktsjsm_rygcwwuaq\""
+        },
+        {
+          "call": "makeSafeName(\"My Data (run 2)\")",
+          "result": "s = \"my_data_run_2\""
+        }
+      ]
+    },
+    {
+      "title": "WS22.4. Fix the login check",
+      "prompt": "Fix the three string bugs in the starter (explain each in a comment), then implement Part B: up to three password attempts. The password is apsc160, case-sensitive. Safely read each guess with a field width for char guess[20]. Before each guess print Enter the password: (one trailing space). On success print Access granted. and stop. On failure print Access denied. N attempt(s) left. including the remaining count. After three failures print Too many attempts. Access locked. Use MAXTRIES=3 and strcmp. Preserve the sample output wording and punctuation. Comments are for your learning; the autograder checks behaviour.\n\nSource: APSC 160 PrairieLearn WS22.4 (instance_question 777819697).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <string.h>\n#define PWMAX 20\nint main(void) {\n    char password[PWMAX];\n    char guess[PWMAX];\n    password = \"apsc160\";\n    printf(\"Enter the password: \");\n    scanf(\"%s\", guess);\n    if (guess == password) {\n        printf(\"Access granted.\\n\");\n    } else {\n        printf(\"Access denied.\\n\");\n    }\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\n#include <string.h>\n#define PWMAX 20\n#define MAXTRIES 3\nint main(void){char password[PWMAX]=\"apsc160\",guess[PWMAX];for(int i=0;i<MAXTRIES;i++){printf(\"Enter the password: \");if(scanf(\"%19s\",guess)!=1)return 0;if(strcmp(guess,password)==0){printf(\"Access granted.\\n\");return 0;}printf(\"Access denied. %d attempt(s) left.\\n\",MAXTRIES-i-1);}printf(\"Too many attempts. Access locked.\\n\");return 0;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "strcmp"
+        ]
+      },
+      "edge_cases": [
+        [
+          "apsc160",
+          "hello",
+          "hello"
+        ],
+        [
+          "hello",
+          "apsc160",
+          "hello"
+        ],
+        [
+          "hello",
+          "APSC160",
+          "apsc160"
+        ],
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "a": "choice(apsc160|APSC160|hello|wrong)",
+        "b": "choice(apsc160|APSC160|hello|wrong)",
+        "c": "choice(apsc160|APSC160|hello|wrong)"
+      },
+      "kind": "program",
+      "stdin": "{a}\n{b}\n{c}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "APSC160\nAPSC160\nhello\n",
+          "stdout": "Enter the password: Access denied. 2 attempt(s) left.\nEnter the password: Access denied. 1 attempt(s) left.\nEnter the password: Access denied. 0 attempt(s) left.\nToo many attempts. Access locked.\n"
+        },
+        {
+          "stdin": "wrong\nAPSC160\nhello\n",
+          "stdout": "Enter the password: Access denied. 2 attempt(s) left.\nEnter the password: Access denied. 1 attempt(s) left.\nEnter the password: Access denied. 0 attempt(s) left.\nToo many attempts. Access locked.\n"
+        }
+      ]
+    },
+    {
+      "title": "WS22.5. Sensor log file names",
+      "prompt": "Read a sensor ID (one word, at most 31 characters) and a run count N. Print prompts Sensor ID: and Number of runs: (each with one trailing space, without a newline). If a scan fails or N is not 1..999, print Invalid input. and stop. Otherwise print one filename per run, <sensorID>_run<NNN>.txt, where NNN is zero-padded to 3 digits. Build each name using snprintf into char fileName[24] with sizeof fileName; long names must be truncated to 23 characters. Do not use the same buffer as both source and destination. The optional truncation warning is not part of this task.\n\nSource: APSC 160 PrairieLearn WS22.5 (instance_question 777819695).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#define IDMAX 32\nint main(void) {\n    char sensorID[IDMAX];\n    char fileName[24];\n    int runs;\n    printf(\"Sensor ID: \");\n    /* read the ID safely and check the result */\n    printf(\"Number of runs: \");\n    /* read and check the number of runs */\n    /* print one file name per run */\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\nint main(void){char sensorID[32],fileName[24];int runs;printf(\"Sensor ID: \");if(scanf(\"%31s\",sensorID)!=1){puts(\"Invalid input.\");return 0;}printf(\"Number of runs: \");if(scanf(\"%d\",&runs)!=1||runs<1||runs>999){puts(\"Invalid input.\");return 0;}for(int i=1;i<=runs;i++){snprintf(fileName,sizeof fileName,\"%s_run%03d.txt\",sensorID,i);puts(fileName);}return 0;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "snprintf"
+        ]
+      },
+      "edge_cases": [
+        [
+          "tempA",
+          "3"
+        ],
+        [
+          "pressure2",
+          "0"
+        ],
+        [
+          "averyveryverylongsensorname",
+          "1"
+        ],
+        [
+          "T",
+          "999"
+        ],
+        [
+          "T",
+          "bad"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "id": "str(1..31, alnum)",
+        "runs": "choice(0|1|2|3|9|10|99|100|999|1000|bad)"
+      },
+      "kind": "program",
+      "stdin": "{id}\n{runs}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "CSXg\n9\n",
+          "stdout": "Sensor ID: Number of runs: CSXg_run001.txt\nCSXg_run002.txt\nCSXg_run003.txt\nCSXg_run004.txt\nCSXg_run005.txt\nCSXg_run006.txt\nCSXg_run007.txt\nCSXg_run008.txt\nCSXg_run009.txt\n"
+        },
+        {
+          "stdin": "RmOn56KX\n9\n",
+          "stdout": "Sensor ID: Number of runs: RmOn56KX_run001.txt\nRmOn56KX_run002.txt\nRmOn56KX_run003.txt\nRmOn56KX_run004.txt\nRmOn56KX_run005.txt\nRmOn56KX_run006.txt\nRmOn56KX_run007.txt\nRmOn56KX_run008.txt\nRmOn56KX_run009.txt\n"
+        }
+      ]
+    },
+    {
+      "title": "WS22.6. Parse sensor readings \u2014 Part A: parseReading",
+      "prompt": "Part A: parse NAME=VALUE at the first equals sign. Copy NAME into name (null-terminated) and return VALUE as double via atof. Invalid means no equals sign, an empty NAME, or NAME too long for nameSize: set name to the empty string and return 0.0. As in the source, malformed/empty VALUE is handled by atof and does NOT alone make the reading invalid. Copy numeric text into local char numText[40], keeping at most 39 characters. nameSize is 1..16. Do not modify item. Part B is graded separately.\n\nSource: APSC 160 PrairieLearn WS22.6 (instance_question 777819699).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#define ITEMMAX 60\n#define NAMEMAX 16\n#define NUMMAX 40\ndouble parseReading(const char item[], char name[], int nameSize);\nint main(void) {\n    char item[ITEMMAX];\n    char name[NAMEMAX];\n    int valid = 0;\n    /* read readings until scanf no longer returns 1 */\n    printf(\"%d valid readings.\\n\", valid);\n    return 0;\n}\ndouble parseReading(const char item[], char name[], int nameSize) {\n    char numText[NUMMAX];\n    /* your code here */\n}\n```",
+      "reference": "#include <stdlib.h>\ndouble parseReading(const char item[],char name[],int nameSize){int k=0;while(item[k]&&item[k]!='=')k++;if(item[k]!='='||k==0||k>=nameSize){name[0]='\\0';return 0.0;}for(int i=0;i<k;i++)name[i]=item[i];name[k]='\\0';char numText[40];int j=0;while(item[k+1+j]&&j<39){numText[j]=item[k+1+j];j++;}numText[j]='\\0';return atof(numText);}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "atof"
+        ]
+      },
+      "edge_cases": [
+        [
+          "TEMP=23.5",
+          16
+        ],
+        [
+          "TEMP=23.5",
+          5
+        ],
+        [
+          "TEMP=23.5",
+          4
+        ],
+        [
+          "=12",
+          16
+        ],
+        [
+          "bad",
+          16
+        ],
+        [
+          "A=0",
+          2
+        ],
+        [
+          "TEMP=",
+          16
+        ],
+        [
+          "A=abc",
+          16
+        ]
+      ],
+      "num_tests": 18,
+      "function": "parseReading",
+      "kind": "function",
+      "params": [
+        {
+          "name": "item",
+          "type": "const char[]",
+          "input": "choice(TEMP=23.5|PRESSURE=101.3|HUMIDITY=45|bad|=12|VERYLONGSENSORNAME=1|TEMP=|A=-3.75|X=0|A=abc|A=1=2)"
+        },
+        {
+          "name": "name",
+          "type": "char[]",
+          "capacity": 16
+        },
+        {
+          "name": "nameSize",
+          "type": "int",
+          "input": "int(1..16)"
+        }
+      ],
+      "returns": "double",
+      "visible_failures": 3,
+      "inputs": {
+        "item": "choice(TEMP=23.5|PRESSURE=101.3|HUMIDITY=45|bad|=12|VERYLONGSENSORNAME=1|TEMP=|A=-3.75|X=0|A=abc|A=1=2)",
+        "nameSize": "int(1..16)"
+      },
+      "file_data": {},
+      "signature": "double parseReading(const char item[], char name[], int nameSize)",
+      "examples": [
+        {
+          "call": "parseReading(\"HUMIDITY=45\", name, 9)",
+          "result": "returns 45; name = \"HUMIDITY\""
+        },
+        {
+          "call": "parseReading(\"X=0\", name, 2)",
+          "result": "returns 0; name = \"X\""
+        },
+        {
+          "call": "parseReading(\"TEMP=23.5\", name, 16)",
+          "result": "returns 23.5; name = \"TEMP\""
+        }
+      ]
+    },
+    {
+      "title": "WS22.6. Parse sensor readings \u2014 Part B: reading loop",
+      "prompt": "Part B: read words with scanf(\"%59s\", item) until EOF. Implement/use parseReading as described in Part A. Use char name[16]. Print valid readings with printf(\"%-10s %8.2f\\n\", name, value), invalid ones as Invalid reading: <item> followed by a newline, then print <count> valid readings. followed by a newline. No keyboard prompts. Empty or nonnumeric VALUE uses atof semantics, not the optional rejection challenge. The aligned format comes from the source hint even though the rendered example visually collapses spacing.\n\nSource: APSC 160 PrairieLearn WS22.6 (instance_question 777819699).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#define ITEMMAX 60\n#define NAMEMAX 16\n#define NUMMAX 40\ndouble parseReading(const char item[], char name[], int nameSize);\nint main(void) {\n    char item[ITEMMAX];\n    char name[NAMEMAX];\n    int valid = 0;\n    /* read readings until scanf no longer returns 1 */\n    printf(\"%d valid readings.\\n\", valid);\n    return 0;\n}\ndouble parseReading(const char item[], char name[], int nameSize) {\n    char numText[NUMMAX];\n    /* your code here */\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\ndouble parseReading(const char item[],char name[],int nameSize){int k=0;while(item[k]&&item[k]!='=')k++;if(item[k]!='='||k==0||k>=nameSize){name[0]='\\0';return 0.0;}for(int i=0;i<k;i++)name[i]=item[i];name[k]='\\0';char numText[40];int j=0;while(item[k+1+j]&&j<39){numText[j]=item[k+1+j];j++;}numText[j]='\\0';return atof(numText);}\nint main(void){char item[60],name[16];int valid=0;while(scanf(\"%59s\",item)==1){double v=parseReading(item,name,16);if(name[0]){printf(\"%-10s %8.2f\\n\",name,v);valid++;}else printf(\"Invalid reading: %s\\n\",item);}printf(\"%d valid readings.\\n\",valid);return 0;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {
+        "require_calls": [
+          "parseReading",
+          "atof"
+        ]
+      },
+      "edge_cases": [
+        [
+          [
+            "TEMP=23.5",
+            "PRESSURE=101.3",
+            "bad",
+            "=12",
+            "HUMIDITY=45",
+            "VERYLONGSENSORNAME=1"
+          ]
+        ],
+        [
+          []
+        ],
+        [
+          [
+            "TEMP=",
+            "A=abc"
+          ]
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "items": "list[choice(TEMP=23.5|PRESSURE=101.3|HUMIDITY=45|bad|=12|VERYLONGSENSORNAME=1|TEMP=|A=-3.75|X=0|A=abc|A=1=2)](0..12)"
+      },
+      "kind": "program",
+      "stdin": "{items}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "VERYLONGSENSORNAME=1 bad A=-3.75 A=-3.75 TEMP=23.5 HUMIDITY=45 PRESSURE=101.3 A=abc\n",
+          "stdout": "Invalid reading: VERYLONGSENSORNAME=1\nInvalid reading: bad\nA             -3.75\nA             -3.75\nTEMP          23.50\nHUMIDITY      45.00\nPRESSURE     101.30\nA              0.00\n6 valid readings.\n"
+        },
+        {
+          "stdin": "TEMP= A=-3.75 TEMP= A=1=2\n",
+          "stdout": "TEMP           0.00\nA             -3.75\nTEMP           0.00\nA              1.00\n4 valid readings.\n"
+        }
+      ]
+    },
+    {
+      "title": "InClass1.5. Strings intro 5: write my_strlen",
+      "prompt": "Return the number of characters before the terminating null character. Stop at the terminator, not at a space or a fixed size. Do not write main, use strlen, or include string.h.\n\nSource: APSC 160 PrairieLearn InClass1.5 (instance_question 777810542).\n\nStarter code skeleton:\n```c\n/* Write my_strlen: return the number of characters in s before '\\0'.\n * Do not write main, and do not use strlen() or <string.h>. */\n#include <stdio.h>\nint my_strlen(const char s[]) {\n    /* your code here */\n}\n```",
+      "reference": "int my_strlen(const char s[]){int n=0;while(s[n]!='\\0')n++;return n;}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {
+        "forbid_builtins": [
+          "strlen"
+        ]
+      },
+      "edge_cases": [
+        [
+          ""
+        ],
+        [
+          "a"
+        ],
+        [
+          "hello world"
+        ],
+        [
+          "  a b  "
+        ]
+      ],
+      "num_tests": 18,
+      "function": "my_strlen",
+      "kind": "function",
+      "params": [
+        {
+          "name": "s",
+          "type": "const char[]",
+          "input": "str(0..100, text)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "s": "str(0..100, text)"
+      },
+      "file_data": {},
+      "signature": "int my_strlen(const char s[])",
+      "examples": [
+        {
+          "call": "my_strlen(\"bPRHROaQf adAKQCVyRWSXLFygJqaKDtmomltDtFhSKGJ cJxZecjZCoGr\")",
+          "result": "returns 58"
+        },
+        {
+          "call": "my_strlen(\"w mwj R kmTtYrxIxddQKxyaCZuaWLkEsiUyEZVJuuPX ExpixQNrEWHE  x\")",
+          "result": "returns 60"
+        },
+        {
+          "call": "my_strlen(\"\")",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "InClass2.4. Random intro 4: write rand_range \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nImplement rand_range(int lo, int hi) with lo <= hi, returning rand() modulo the inclusive range width, shifted by lo. The harness reads lo, width (hi-lo), and seed, then prints forty calls separated by spaces. Both range endpoints must be reachable; handle lo==hi.\n\nSupplied grading main:\n```c\nint main(void) { int lo,width; unsigned int seed; if(scanf(\"%d%d%u\",&lo,&width,&seed)!=3)return 0; srand(seed); for(int i=0;i<40;i++)printf(\"%d%c\",rand_range(lo,lo+width),i==39?'\\n':' '); return 0; }\n```\n\nSource: APSC 160 PrairieLearn InClass2.4 (instance_question 777819883).\n\nStarter code skeleton:\n```c\n/* Do not write main in the source worksheet; do not call srand here. */\n#include <stdlib.h>\nint rand_range(int lo, int hi) {\n    /* your code here */\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\nint rand_range(int lo,int hi){return rand()%(hi-lo+1)+lo;}\nint main(void) { int lo,width; unsigned int seed; if(scanf(\"%d%d%u\",&lo,&width,&seed)!=3)return 0; srand(seed); for(int i=0;i<40;i++)printf(\"%d%c\",rand_range(lo,lo+width),i==39?'\\n':' '); return 0; }",
+      "language": "c",
+      "topic": "functions",
+      "difficulty": 1,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          -3,
+          6,
+          0
+        ],
+        [
+          10,
+          0,
+          1
+        ],
+        [
+          1,
+          5,
+          100
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "lo": "int(-20..20)",
+        "width": "int(0..20)",
+        "seed": "int(0..65535)"
+      },
+      "kind": "program",
+      "stdin": "{lo} {width} {seed}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "15 9 19732\n",
+          "stdout": "24 24 20 20 19 24 17 19 23 16 17 18 20 16 20 22 15 17 15 20 24 21 15 20 15 18 24 24 16 22 19 20 21 19 21 16 23 18 20 23\n"
+        },
+        {
+          "stdin": "4 5 9363\n",
+          "stdout": "6 7 6 4 7 8 6 7 7 4 6 6 6 7 8 9 8 4 4 6 6 8 7 7 9 6 6 6 9 4 4 5 8 9 8 6 5 8 6 9\n"
+        }
+      ]
+    },
+    {
+      "title": "InClass2.5. Random intro 5: count dice rolls \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nImplement count_rolls(counts,n): initialize all six counts to zero, then call rand() once per roll, using rand()%6+1 for each die face. counts[0] counts face 1, ..., counts[5] counts face 6. n may be 0. The supplied main reads n and seed, initializes leftover counts, then prints the six resulting counts.\n\nSupplied grading main:\n```c\nint main(void) { int n,counts[6]; unsigned int seed; if(scanf(\"%d%u\",&n,&seed)!=2)return 0; for(int i=0;i<6;i++)counts[i]=99+i; srand(seed); count_rolls(counts,n); for(int i=0;i<6;i++)printf(\"%d%c\",counts[i],i==5?'\\n':' '); return 0; }\n```\n\nSource: APSC 160 PrairieLearn InClass2.5 (instance_question 777819881).\n\nStarter code skeleton:\n```c\n#include <stdlib.h>\nvoid count_rolls(int counts[], int n) {\n    /* Roll a 6-sided die n times using rand(); set all six counts to 0 first. */\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\nvoid count_rolls(int counts[],int n){for(int i=0;i<6;i++)counts[i]=0;for(int i=0;i<n;i++)counts[rand()%6]++;}\nint main(void) { int n,counts[6]; unsigned int seed; if(scanf(\"%d%u\",&n,&seed)!=2)return 0; for(int i=0;i<6;i++)counts[i]=99+i; srand(seed); count_rolls(counts,n); for(int i=0;i<6;i++)printf(\"%d%c\",counts[i],i==5?'\\n':' '); return 0; }",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          6000,
+          42
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "n": "int(0..6000)",
+        "seed": "int(0..65535)"
+      },
+      "kind": "program",
+      "stdin": "{n} {seed}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "5134 22857\n",
+          "stdout": "890 844 825 844 854 877\n"
+        },
+        {
+          "stdin": "4456 58488\n",
+          "stdout": "702 783 746 758 723 744\n"
+        }
+      ]
+    },
+    {
+      "title": "InClass3.5. String scrambler 5: write scramble \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nComplete scramble to shuffle s in place using Fisher-Yates: visit i from strlen(s)-1 down through 1; choose j=rand()%(i+1); swap s[i] and s[j]. Preserve the terminator. The original demonstration main below is replaced by the grading main. The input is a seed followed by a line of at most 80 characters.\n\nSupplied grading main:\n```c\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); scramble(s); printf(\"%s\\n\",s); return 0; }\n```\n\nSource: APSC 160 PrairieLearn InClass3.5 (instance_question 777837511).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\nvoid scramble(char s[]) {\n    int len = strlen(s);\n    for (/* loop index i, termination condition, etc. */) {\n        int j = ???;\n        /* TODO: swap s[i] and s[j] */\n    }\n}\nint main(void) {\n    srand(time(NULL));\n    char str[] = \"hello\";\n    printf(\"Before: %s\\n\", str);\n    scramble(str);\n    printf(\"After:  %s\\n\", str);\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\nvoid scramble(char s[]){int len=(int)strlen(s);for(int i=len-1;i>0;i--){int j=rand()%(i+1);char temp=s[i];s[i]=s[j];s[j]=temp;}}\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); scramble(s); printf(\"%s\\n\",s); return 0; }",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          0,
+          ""
+        ],
+        [
+          1,
+          "a"
+        ],
+        [
+          42,
+          "code"
+        ],
+        [
+          0,
+          "aaaa"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "seed": "int(0..65535)",
+        "s": "str(0..80, text)"
+      },
+      "kind": "program",
+      "stdin": "{seed}\n{s}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "60222\nZLQyqMGuqo PGgNSHjZbYWaA\n",
+          "stdout": "YQAjHqLWoG gqZbaSuZNyGPM\n"
+        },
+        {
+          "stdin": "54442\nGNIXZAKXzdkNtAIcdtAljsevtdxnnijgjOpCcULYU WxnhvQ iHcSaMlmoAYsyvwVAq\n",
+          "stdout": "gxnSlUodtViWLhnjsxvOZNItcAzIpGysjwvnAlYKqAvdm AaieUcd tCcMAXXNHQjYk\n"
+        }
+      ]
+    },
+    {
+      "title": "InClass3.6. String Scrambler take-home 1: scramble letters only \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nShuffle only letters among their original positions. Spaces, digits and punctuation must stay put; letters keep their case. Record letter positions from left to right, then run descending Fisher-Yates on those positions with j=rand()%(i+1). strlen(s)<=MAX_LEN=100. Replace the demonstration main with the supplied main.\n\nSupplied grading main:\n```c\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); scramble_letters(s); printf(\"%s\\n\",s); return 0; }\n```\n\nSource: APSC 160 PrairieLearn InClass3.6 (instance_question 777837517).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <time.h>\n#define MAX_LEN 100\nvoid scramble_letters(char s[]) {\n    /* TODO: shuffle only the letters of s; everything else stays in place */\n}\nint main(void) {\n    srand(time(NULL));\n    char str[] = \"Hi, Bob!\";\n    printf(\"Before: %s\\n\", str);\n    scramble_letters(str);\n    printf(\"After:  %s\\n\", str);\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\nvoid scramble_letters(char s[]){int pos[100],n=0;for(int r=0;s[r];r++)if(isalpha((unsigned char)s[r]))pos[n++]=r;for(int i=n-1;i>0;i--){int j=rand()%(i+1);char temp=s[pos[i]];s[pos[i]]=s[pos[j]];s[pos[j]]=temp;}}\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); scramble_letters(s); printf(\"%s\\n\",s); return 0; }",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          0,
+          ""
+        ],
+        [
+          42,
+          "Hi, Bob!"
+        ],
+        [
+          1,
+          "123!? "
+        ],
+        [
+          2,
+          "A1b2C3"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "seed": "int(0..65535)",
+        "s": "str(0..80, text)"
+      },
+      "kind": "program",
+      "stdin": "{seed}\n{s}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "37765\nqcmUJ KwEW hxGPgKTW a jFjtLGDOfoJHPpewdQSvsH  KsWnvEcwzxX gF jU\n",
+          "stdout": "HoQse PJGc wvULgXWE G UODanFHjPTdWzjsJtKFSvw  pwmKhxcxgjK EW qf\n"
+        },
+        {
+          "stdin": "1559\nU VOIgY\n",
+          "stdout": "O YIUgV\n"
+        }
+      ]
+    },
+    {
+      "title": "InClass3.8. String Scrambler take-home 3: scramble until different \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nImplement scramble_different: return 1 after changing s to a different arrangement, or return 0 leaving s unchanged if no different arrangement exists (empty, one-character and all-identical strings). Use the supplied scramble. After first checking that a change is possible, copy the original and repeatedly call scramble on the current s until strcmp differs. Do not reset s between tries. In ordinary random use this is fair among the different arrangements; replay tests only check the specified algorithm. The grading main prints the returned int then the final string on separate lines.\n\nSupplied grading main:\n```c\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); int changed=scramble_different(s); printf(\"%d\\n%s\\n\",changed,s); return 0; }\n```\n\nSource: APSC 160 PrairieLearn InClass3.8 (instance_question 777837518).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#define MAX_LEN 100\n/* Provided helper: retain this definition. */\nvoid scramble(char s[]){int len=(int)strlen(s);for(int i=len-1;i>0;i--){int j=rand()%(i+1);char temp=s[i];s[i]=s[j];s[j]=temp;}}\nint scramble_different(char s[]) {\n    /* TODO */\n    return 0;\n}\nint main(void) {\n    srand(time(NULL));\n    char a[] = \"abc\";\n    char b[] = \"aaa\";\n    int changed = scramble_different(a);\n    printf(\"\\\"abc\\\" -> \\\"%s\\\" (returned %d)\\n\", a, changed);\n    changed = scramble_different(b);\n    printf(\"\\\"aaa\\\" -> \\\"%s\\\" (returned %d)\\n\", b, changed);\n    return 0;\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\nvoid scramble(char s[]){int len=(int)strlen(s);for(int i=len-1;i>0;i--){int j=rand()%(i+1);char temp=s[i];s[i]=s[j];s[j]=temp;}}\nint scramble_different(char s[]){int n=(int)strlen(s),possible=0;for(int i=1;i<n;i++)if(s[i]!=s[0])possible=1;if(!possible)return 0;char original[101];strcpy(original,s);do{scramble(s);}while(strcmp(s,original)==0);return 1;}\nint main(void) { char s[101]; unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; getchar(); if(!fgets(s,sizeof s,stdin))s[0]='\\0'; s[strcspn(s,\"\\n\")]='\\0'; srand(seed); int changed=scramble_different(s); printf(\"%d\\n%s\\n\",changed,s); return 0; }",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          0,
+          ""
+        ],
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "aaaa"
+        ],
+        [
+          42,
+          "abc"
+        ],
+        [
+          0,
+          "mama"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "seed": "int(0..65535)",
+        "s": "str(0..80, alpha)"
+      },
+      "kind": "program",
+      "stdin": "{seed}\n{s}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "65302\nxvAagqxHjFulaLHUKFsxoWhcBUGErAEsgOrsiQTb\n",
+          "stdout": "1\nsFxsFbqEBusajiaHvoUAHgcGKrEUTrLWQhAlxgxO\n"
+        },
+        {
+          "stdin": "12249\nMwTOFSaprPUV\n",
+          "stdout": "1\nOVPMSrwUpaFT\n"
+        }
+      ]
+    },
+    {
+      "title": "PreLab6.1. Anagram game \u2014 deterministic replay",
+      "prompt": "Local deterministic replay adaptation: the real worksheet uses a statistical random grader. Here keep the original function prototype and use the supplied portable rand/srand shim and main unchanged. This makes exact-output grading repeatable across compilers. Use the stated descending Fisher-Yates/modulo algorithm; these replay tests do not certify statistical uniformity. Do not call srand inside your function. Submit the entire program (shim + your function + supplied main).\n\nRequired shim:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n\n```\n\nImplement the full anagram game: select the first word with rand()%wordCount, then repeatedly select the second until different. Preserve the eight source words and their order. Concatenate word1 followed by word2. In shuffleLetters, copy once, then use descending Fisher-Yates and retry on the current scrambled buffer until different from original. (The supplied animal list always permits a change.) Allow up to five case-sensitive guesses; a previously found word counts as incorrect. Stop as soon as both distinct words are found. Preserve every message and the blank lines from the starter. correctGuess is optional. Replace #include \"anagram.h\" by the three prototypes void playGame(void); void shuffleLetters(const char original[], char scrambled[]); int correctGuess(const char guess[], const char word[]); since this single-file local exercise has no external header. Input is seed then five guesses. The seed is consumed by the supplied main, not by playGame. This replay version narrows the source's arbitrary valid shuffle to the stated algorithm for exact grading.\n\nSupplied grading main:\n```c\nint main(void) { unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; srand(seed); playGame(); return 0; }\n```\n\nSource: APSC 160 PrairieLearn PreLab6.1 (instance_question 782435242).\n\nStarter code skeleton:\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"anagram.h\"\n#define MAX_WORD_LENGTH 20\n#define MAX_ATTEMPTS 5\nchar wordList[][MAX_WORD_LENGTH] = { \"monkey\", \"lion\", \"horse\", \"mouse\", \"zebra\", \"elephant\", \"bunny\", \"chinchilla\" };\nconst int wordCount = sizeof(wordList) / sizeof(wordList[0]);\nvoid playGame(void) {\n    /* Choose word1 and word2 with rand()%wordCount; repeat word2 until different. */\n    /* TODO: Implement this */\n    /* Create an empty string called scrambledCombined (be careful of size!). */\n    /* TODO: Implement this */\n    char combined[MAX_WORD_LENGTH * 2];\n    strcpy(combined, word1);\n    strcat(combined, word2);\n    shuffleLetters(combined, scrambledCombined);\n    printf(\"Guess the two words hidden in: %s\\n\", scrambledCombined);\n    char guess[MAX_WORD_LENGTH];\n    int attempts = 0;\n    int foundWord1 = 0, foundWord2 = 0;\n    while (attempts < MAX_ATTEMPTS && (!foundWord1 || !foundWord2)) {\n        printf(\"\\nAttempt %d: Enter your guess: \", ++attempts);\n        scanf(\"%19s\", guess);\n        if (/* TODO: Implement this */) {\n            printf(\"Correct! You found the first word.\\n\");\n            foundWord1 = 1;\n        } else if (/* TODO: Implement this */) {\n            printf(\"Correct! You found the second word.\\n\");\n            foundWord2 = 1;\n        } else {\n            printf(\"Incorrect. Try again.\\n\");\n        }\n    }\n    if (/* TODO: Implement this */) {\n        printf(\"Correct! You found both words in %d attempts.\\n\", attempts);\n    } else {\n        printf(\"\\nYou've used all your attempts! The correct words were '%s' and '%s'.\\n\", word1, word2);\n    }\n}\nvoid shuffleLetters(const char original[], char scrambled[]) {\n    int len = strlen(original);\n    strcpy(scrambled, original);\n    /* Shuffle characters; make sure the result differs from original. */\n    /* TODO: Implement this */\n}\n```",
+      "reference": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nstatic unsigned int pp_state;\nstatic void pp_srand(unsigned int seed) { pp_state=seed; }\nstatic int pp_rand(void) { pp_state=pp_state*1103515245u+12345u; return (int)((pp_state>>16)&32767u); }\n#define srand pp_srand\n#define rand pp_rand\n#define MAX_WORD_LENGTH 20\n#define MAX_ATTEMPTS 5\nchar wordList[][MAX_WORD_LENGTH]={\"monkey\",\"lion\",\"horse\",\"mouse\",\"zebra\",\"elephant\",\"bunny\",\"chinchilla\"};\nconst int wordCount=sizeof(wordList)/sizeof(wordList[0]);\nvoid shuffleLetters(const char original[],char scrambled[]){strcpy(scrambled,original);int n=(int)strlen(original);do{for(int i=n-1;i>0;i--){int j=rand()%(i+1);char t=scrambled[i];scrambled[i]=scrambled[j];scrambled[j]=t;}}while(strcmp(scrambled,original)==0);}\nint correctGuess(const char guess[],const char word[]){return strcmp(guess,word)==0;}\nvoid playGame(void){int a=rand()%wordCount,b;do{b=rand()%wordCount;}while(b==a);const char *word1=wordList[a],*word2=wordList[b];char combined[40],scrambledCombined[40],guess[20];strcpy(combined,word1);strcat(combined,word2);shuffleLetters(combined,scrambledCombined);printf(\"Guess the two words hidden in: %s\\n\",scrambledCombined);int attempts=0,foundWord1=0,foundWord2=0;while(attempts<MAX_ATTEMPTS&&(!foundWord1||!foundWord2)){printf(\"\\nAttempt %d: Enter your guess: \",++attempts);if(scanf(\"%19s\",guess)!=1)return;if(!foundWord1&&correctGuess(guess,word1)){printf(\"Correct! You found the first word.\\n\");foundWord1=1;}else if(!foundWord2&&correctGuess(guess,word2)){printf(\"Correct! You found the second word.\\n\");foundWord2=1;}else printf(\"Incorrect. Try again.\\n\");}if(foundWord1&&foundWord2)printf(\"Correct! You found both words in %d attempts.\\n\",attempts);else printf(\"\\nYou've used all your attempts! The correct words were '%s' and '%s'.\\n\",word1,word2);}\n\nint main(void) { unsigned int seed; if(scanf(\"%u\",&seed)!=1)return 0; srand(seed); playGame(); return 0; }",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          0,
+          "wrong",
+          "wrong",
+          "wrong",
+          "wrong",
+          "wrong"
+        ],
+        [
+          1,
+          "Monkey",
+          "monkey",
+          "lion",
+          "horse",
+          "wrong"
+        ]
+      ],
+      "num_tests": 18,
+      "inputs": {
+        "seed": "int(0..65535)",
+        "g1": "choice(monkey|lion|horse|mouse|zebra|elephant|bunny|chinchilla|wrong|Monkey)",
+        "g2": "choice(monkey|lion|horse|mouse|zebra|elephant|bunny|chinchilla|wrong)",
+        "g3": "choice(monkey|lion|horse|mouse|zebra|elephant|bunny|chinchilla|wrong)",
+        "g4": "choice(monkey|lion|horse|mouse|zebra|elephant|bunny|chinchilla|wrong)",
+        "g5": "choice(monkey|lion|horse|mouse|zebra|elephant|bunny|chinchilla|wrong)"
+      },
+      "kind": "program",
+      "stdin": "{seed}\n{g1}\n{g2}\n{g3}\n{g4}\n{g5}\n",
+      "visible_failures": 3,
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "14035\nchinchilla\nlion\nelephant\nzebra\nbunny\n",
+          "stdout": "Guess the two words hidden in: onmptseaheelu\n\nAttempt 1: Enter your guess: Incorrect. Try again.\n\nAttempt 2: Enter your guess: Incorrect. Try again.\n\nAttempt 3: Enter your guess: Correct! You found the first word.\n\nAttempt 4: Enter your guess: Incorrect. Try again.\n\nAttempt 5: Enter your guess: Incorrect. Try again.\n\nYou've used all your attempts! The correct words were 'elephant' and 'mouse'.\n"
+        },
+        {
+          "stdin": "59148\nbunny\nelephant\nchinchilla\nhorse\nmouse\n",
+          "stdout": "Guess the two words hidden in: oeuoyenksmm\n\nAttempt 1: Enter your guess: Incorrect. Try again.\n\nAttempt 2: Enter your guess: Incorrect. Try again.\n\nAttempt 3: Enter your guess: Incorrect. Try again.\n\nAttempt 4: Enter your guess: Incorrect. Try again.\n\nAttempt 5: Enter your guess: Correct! You found the second word.\n\nYou've used all your attempts! The correct words were 'monkey' and 'mouse'.\n"
+        }
+      ]
+    },
+    {
+      "title": "WS20.4. Column Summation",
+      "prompt": "Return the sum of all numRows entries in column colNum. Leave data unchanged. Local practice fixes NUMCOLS=4 and uses three rows; colNum is 0..3. Include the symbolic definition supplied below.\n\nSource: APSC 160 PrairieLearn WS20.4 (instance_question 765935916).\n\nStarter code skeleton:\n```c\n#define NUMROWS 3\n#define NUMCOLS 4\nint sumColumn(int data[][NUMCOLS], int numRows, int colNum) {\n    /* Your code here */\n}\n```",
+      "reference": "#define NUMROWS 3\n#define NUMCOLS 4\nint sumColumn(int data[][NUMCOLS],int numRows,int colNum){int sum=0;for(int r=0;r<numRows;r++)sum+=data[r][colNum];return sum;}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [],
+      "num_tests": 18,
+      "function": "sumColumn",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "numRows",
+          "type": "int",
+          "rows_of": "data"
+        },
+        {
+          "name": "colNum",
+          "type": "int",
+          "input": "int(0..3)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "grid[int(-100..100)](3..3, 4..4)",
+        "colNum": "int(0..3)"
+      },
+      "file_data": {},
+      "signature": "int sumColumn(int data[][4], int numRows, int colNum)",
+      "examples": [
+        {
+          "call": "sumColumn({{88, 49, -99, -30}, {65, -15, -27, 54}, {25, 60, 37, 37}}, 3, 2)",
+          "result": "returns -89; data = {{88, 49, -99, -30}, {65, -15, -27, 54}, {25, 60, 37, 37}}"
+        },
+        {
+          "call": "sumColumn({{92, -13, -59, 75}, {77, -48, -63, 46}, {-95, 6, 21, 58}}, 3, 2)",
+          "result": "returns -101; data = {{92, -13, -59, 75}, {77, -48, -63, 46}, {-95, 6, 21, 58}}"
+        },
+        {
+          "call": "sumColumn({{-92, -46, -17, -7}, {76, -8, 73, -52}, {25, 2, 54, 24}}, 3, 0)",
+          "result": "returns 9; data = {{-92, -46, -17, -7}, {76, -8, 73, -52}, {25, 2, 54, 24}}"
+        }
+      ]
+    },
+    {
+      "title": "WS21.2. Matrix Threshold",
+      "prompt": "Return how many entries in data[rowIndex] are strictly smaller than threshold. Leave data unchanged. NUMCOLS=4 and data has three rows in this local practice version; rowIndex is 0..2.\n\nSource: APSC 160 PrairieLearn WS21.2 (instance_question 766223839).\n\nStarter code skeleton:\n```c\n#define NUMROWS 3\n#define NUMCOLS 4\nint belowThresholdOnRow(int data[][NUMCOLS], int rowIndex, int threshold) {\n    /* Your code here */\n}\n```",
+      "reference": "#define NUMROWS 3\n#define NUMCOLS 4\nint belowThresholdOnRow(int data[][NUMCOLS],int rowIndex,int threshold){int count=0;for(int c=0;c<NUMCOLS;c++)if(data[rowIndex][c]<threshold)count++;return count;}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [],
+      "num_tests": 18,
+      "function": "belowThresholdOnRow",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "rowIndex",
+          "type": "int",
+          "input": "int(0..2)"
+        },
+        {
+          "name": "threshold",
+          "type": "int",
+          "input": "int(-100..100)"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "grid[int(-100..100)](3..3, 4..4)",
+        "rowIndex": "int(0..2)",
+        "threshold": "int(-100..100)"
+      },
+      "file_data": {},
+      "signature": "int belowThresholdOnRow(int data[][4], int rowIndex, int threshold)",
+      "examples": [
+        {
+          "call": "belowThresholdOnRow({{37, -12, 8, 18}, {31, 1, 29, -26}, {90, -40, 24, 3}}, 2, 29)",
+          "result": "returns 3; data = {{37, -12, 8, 18}, {31, 1, 29, -26}, {90, -40, 24, 3}}"
+        },
+        {
+          "call": "belowThresholdOnRow({{57, -57, -3, -32}, {47, 39, -6, -22}, {38, -79, -91, 35}}, 0, 38)",
+          "result": "returns 3; data = {{57, -57, -3, -32}, {47, 39, -6, -22}, {38, -79, -91, 35}}"
+        },
+        {
+          "call": "belowThresholdOnRow({{1, -68, 5, 100}, {57, 81, -67, -89}, {9, -91, 89, 49}}, 0, -100)",
+          "result": "returns 0; data = {{1, -68, 5, 100}, {57, 81, -67, -89}, {9, -91, 89, 49}}"
+        }
+      ]
+    },
+    {
+      "title": "WS21.3. Matrix Add",
+      "prompt": "Add corresponding entries of dataA and dataB into result. Leave dataA and dataB unchanged; overwrite every result entry, ignoring its initial contents. All matrices have numRows rows and NUMCOLS columns. Local practice uses NUMCOLS=4 and numRows=3.\n\nSource: APSC 160 PrairieLearn WS21.3 (instance_question 766223838).\n\nStarter code skeleton:\n```c\n#define NUMROWS 3\n#define NUMCOLS 4\nvoid addMatrix(int dataA[][NUMCOLS], int dataB[][NUMCOLS], int result[][NUMCOLS], int numRows) {\n    /* Your code */\n}\n```",
+      "reference": "#define NUMROWS 3\n#define NUMCOLS 4\nvoid addMatrix(int dataA[][NUMCOLS],int dataB[][NUMCOLS],int result[][NUMCOLS],int numRows){for(int r=0;r<numRows;r++)for(int c=0;c<NUMCOLS;c++)result[r][c]=dataA[r][c]+dataB[r][c];}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [],
+      "num_tests": 18,
+      "function": "addMatrix",
+      "kind": "function",
+      "params": [
+        {
+          "name": "dataA",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "dataB",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "result",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "numRows",
+          "type": "int",
+          "rows_of": "dataA"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "dataA": "grid[int(-100..100)](3..3, 4..4)",
+        "dataB": "grid[int(-100..100)](3..3, 4..4)",
+        "result": "grid[int(-100..100)](3..3, 4..4)"
+      },
+      "file_data": {},
+      "signature": "void addMatrix(int dataA[][4], int dataB[][4], int result[][4], int numRows)",
+      "examples": [
+        {
+          "call": "addMatrix({{-13, -84, 85, 89}, {-91, -87, 49, 75}, {13, 68, 15, -71}}, {{99, -30, -24, 45}, {-83, 26, -13, -63}, {-65, 12, -52, 87}}, {{-44, -66, -6, -63}, {-29, 65, -79, -93}, {90, -96, -4, -87}}, 3)",
+          "result": "dataA = {{-13, -84, 85, 89}, {-91, -87, 49, 75}, {13, 68, 15, -71}}; dataB = {{99, -30, -24, 45}, {-83, 26, -13, -63}, {-65, 12, -52, 87}}; result = {{86, -114, 61, 134}, {-174, -61, 36, 12}, {-52, 80, -37, 16}}"
+        },
+        {
+          "call": "addMatrix({{53, -32, -97, -65}, {-55, -30, 54, 28}, {34, 40, -22, -2}}, {{40, -27, -1, -33}, {90, 84, -87, 89}, {83, 29, 34, 84}}, {{-51, -90, 31, -30}, {-21, -81, -45, 22}, {58, 98, -74, -73}}, 3)",
+          "result": "dataA = {{53, -32, -97, -65}, {-55, -30, 54, 28}, {34, 40, -22, -2}}; dataB = {{40, -27, -1, -33}, {90, 84, -87, 89}, {83, 29, 34, 84}}; result = {{93, -59, -98, -98}, {35, 54, -33, 117}, {117, 69, 12, 82}}"
+        },
+        {
+          "call": "addMatrix({{-2, 73, 93, 20}, {-18, 64, 91, -36}, {7, -79, 13, -81}}, {{-40, 0, -68, -18}, {-48, -43, -22, -88}, {-30, -27, 77, -5}}, {{-49, 74, -46, -95}, {58, -39, -18, 75}, {-46, -29, -11, -26}}, 3)",
+          "result": "dataA = {{-2, 73, 93, 20}, {-18, 64, 91, -36}, {7, -79, 13, -81}}; dataB = {{-40, 0, -68, -18}, {-48, -43, -22, -88}, {-30, -27, 77, -5}}; result = {{-42, 73, 25, 2}, {-66, 21, 69, -124}, {-23, -106, 90, -86}}"
+        }
+      ]
+    },
+    {
+      "title": "WS21.4. Matrix Transpose",
+      "prompt": "Transpose data into dataT: dataT[c][r] must equal data[r][c]. Do not change data. Overwrite every entry of dataT, ignoring its initial contents. Local practice defines NUMROWS=3 and NUMCOLS=4, so data is 3 by 4 and dataT is 4 by 3.\n\nSource: APSC 160 PrairieLearn WS21.4 (instance_question 766223840).\n\nStarter code skeleton:\n```c\n#define NUMROWS 3\n#define NUMCOLS 4\nvoid transpose(int data[][NUMCOLS], int dataT[][NUMROWS]) {\n    /* Your code here */\n}\n```",
+      "reference": "#define NUMROWS 3\n#define NUMCOLS 4\nvoid transpose(int data[][NUMCOLS],int dataT[][NUMROWS]){for(int r=0;r<NUMROWS;r++)for(int c=0;c<NUMCOLS;c++)dataT[c][r]=data[r][c];}",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [],
+      "num_tests": 18,
+      "function": "transpose",
+      "kind": "function",
+      "params": [
+        {
+          "name": "data",
+          "type": "int[][4]",
+          "input": "grid[int(-100..100)](3..3, 4..4)"
+        },
+        {
+          "name": "dataT",
+          "type": "int[][3]",
+          "input": "grid[int(-100..100)](4..4, 3..3)"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "grid[int(-100..100)](3..3, 4..4)",
+        "dataT": "grid[int(-100..100)](4..4, 3..3)"
+      },
+      "file_data": {},
+      "signature": "void transpose(int data[][4], int dataT[][3])",
+      "examples": [
+        {
+          "call": "transpose({{2, 44, 9, 99}, {-59, -29, -86, 70}, {-64, -44, 71, 48}}, {{51, 81, 53}, {11, -88, 56}, {-11, 71, -16}, {-93, -22, 2}})",
+          "result": "data = {{2, 44, 9, 99}, {-59, -29, -86, 70}, {-64, -44, 71, 48}}; dataT = {{2, -59, -64}, {44, -29, -44}, {9, -86, 71}, {99, 70, 48}}"
+        },
+        {
+          "call": "transpose({{4, -48, 43, 7}, {84, 85, -52, -73}, {36, 11, 100, -13}}, {{-39, -34, 66}, {13, 44, -32}, {-30, 46, 78}, {-93, 76, 7}})",
+          "result": "data = {{4, -48, 43, 7}, {84, 85, -52, -73}, {36, 11, 100, -13}}; dataT = {{4, 84, 36}, {-48, 85, 11}, {43, -52, 100}, {7, -73, -13}}"
+        },
+        {
+          "call": "transpose({{91, 74, 95, -3}, {-10, 39, 31, 76}, {72, -67, -52, -67}}, {{-80, -89, -93}, {-90, 53, 44}, {95, 94, 59}, {-91, 6, 6}})",
+          "result": "data = {{91, 74, 95, -3}, {-10, 39, 31, 76}, {72, -67, -52, -67}}; dataT = {{91, -10, 72}, {74, 39, -67}, {95, 31, -52}, {-3, 76, -67}}"
+        }
+      ]
+    }
+  ]
+}

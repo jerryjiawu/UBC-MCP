@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     private Prefs prefs;
     private TextView status, signal, service, timer, testResult;
     private EditText url;
-    private TextView save, stepRestricted, stepAccess, stepBattery;
+    private TextView save, stepRestricted, stepAccess, stepBattery, stepUsage, usage;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -66,8 +66,11 @@ public class MainActivity extends Activity {
         signal = Ui.mono(this, "", 13, Ui.MUTED);
         col.addView(signal);
         service = Ui.mono(this, "", 13, Ui.MUTED);
-        service.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 28));
+        service.setPadding(0, Ui.dp(this, 4), 0, 0);
         col.addView(service);
+        usage = Ui.mono(this, "", 13, Ui.MUTED);
+        usage.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 28));
+        col.addView(usage);
 
         col.addView(section("SETUP"));
         stepRestricted = step("1. Allow restricted settings",
@@ -82,6 +85,10 @@ public class MainActivity extends Activity {
                 "Lets it keep checking for study mode in the background.",
                 v -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
         col.addView(stepBattery);
+        stepUsage = step("4. Allow usage access (screen time)",
+                "Lets WATCHDOG count time in YouTube, TikTok, Instagram etc. toward your Habitica screen-time deductions. Only app names + minutes are sent, to your NUC.",
+                v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
+        col.addView(stepUsage);
 
         col.addView(section("SIGNAL SERVER"));
         url = new EditText(this);
@@ -184,6 +191,14 @@ public class MainActivity extends Activity {
         stepAccess.setAlpha(on ? 0.45f : 1f);
         stepRestricted.setAlpha(on ? 0.45f : 1f);
         stepBattery.setAlpha(battery ? 0.45f : 1f);
+        boolean usageOn = UsageReporter.hasAccess(this);
+        stepUsage.setAlpha(usageOn ? 0.45f : 1f);
+        long uok = prefs.usageOk();
+        if (!usageOn) usage.setText("screen time: no usage access — step 4 below");
+        else if (!prefs.usageError().isEmpty()) usage.setText("screen time: upload failed · " + prefs.usageError());
+        else if (uok == 0) usage.setText("screen time: first upload within 10 min");
+        else usage.setText("screen time: sent " + ((now - uok) / 60000) + " min ago");
+        usage.setTextColor(usageOn && prefs.usageError().isEmpty() ? Ui.MUTED : Ui.RED);
 
         // no changing where the lock comes from mid-session
         url.setEnabled(!locked);
@@ -192,6 +207,7 @@ public class MainActivity extends Activity {
         stepAccess.setEnabled(!locked);
         stepRestricted.setEnabled(!locked);
         stepBattery.setEnabled(!locked);
+        stepUsage.setEnabled(!locked);
     }
 
     @Override protected void onResume() { super.onResume(); h.post(tick); }

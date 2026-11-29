@@ -181,9 +181,12 @@ def compile_c(sources, exe, cwd):
            "-Wno-unused-variable", "-Wno-unused-function", "-Wno-unused-but-set-variable",
            "-fno-sanitize=all", "-fno-caret-diagnostics", "-include", "pp_io.h",
            "-o", exe] + sources + ["pp_io.c"]
+    # A PYTHONPATH inherited from the MCP host (e.g. Hermes' own venv) makes
+    # `python -m ziglang` pick up foreign packages and hang until the timeout.
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     try:
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=COMPILE_TIMEOUT, creationflags=_NOWIN)
+                           errors="replace", timeout=COMPILE_TIMEOUT, creationflags=_NOWIN, env=env)
     except subprocess.TimeoutExpired:
         return False, "compiler timed out"
     text = (r.stdout + r.stderr).replace(cwd + os.sep, "").replace(cwd.replace("\\", "/") + "/", "")

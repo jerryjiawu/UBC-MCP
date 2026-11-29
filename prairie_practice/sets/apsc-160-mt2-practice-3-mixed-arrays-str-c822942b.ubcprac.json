@@ -1,0 +1,337 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 Practice 3 \u2014 Mixed (arrays, strings, pointers, file I/O)",
+  "description": "",
+  "settings": {
+    "time_limit_min": 60,
+    "max_attempts": 3,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "kind": "program",
+      "title": "Grade report file",
+      "file_data": {
+        "scores": "list[int(0..100)](1..10)"
+      },
+      "input_files": {
+        "grades.txt": "{len:scores}\n{lines:scores}\n"
+      },
+      "output_files": [
+        "report.txt"
+      ],
+      "missing_file_test": true,
+      "prompt": "`grades.txt` starts with the number of students `n`, followed by `n` scores, one\nper line. Write a program that creates `report.txt` containing one line per\nstudent, numbered from 1:\n\n```\nStudent 1: 73 PASS\nStudent 2: 41 FAIL\n```\n\nA score of **60** or more is a pass. After writing the file, print\n`Passed: <p> of <n>` to the screen. If `grades.txt` cannot be opened, print\n`Error opening grades.txt` and do not create `report.txt`. Close both files.",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    FILE *in = fopen(\"grades.txt\", \"r\");\n    if (in == NULL) {\n        printf(\"Error opening grades.txt\\n\");\n        return 1;\n    }\n    FILE *out = fopen(\"report.txt\", \"w\");\n    int n, score, passed = 0;\n    fscanf(in, \"%d\", &n);\n    for (int i = 1; i <= n; i++) {\n        fscanf(in, \"%d\", &score);\n        if (score >= 60) {\n            fprintf(out, \"Student %d: %d PASS\\n\", i, score);\n            passed++;\n        } else {\n            fprintf(out, \"Student %d: %d FAIL\\n\", i, score);\n        }\n    }\n    fclose(in);\n    fclose(out);\n    printf(\"Passed: %d of %d\\n\", passed, n);\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 2,
+      "template": "c_file_grade_report",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {},
+      "stdin": "",
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "grades.txt": "6\n1\n82\n47\n21\n28\n93\n"
+          },
+          "out_files": {
+            "report.txt": "Student 1: 1 FAIL\nStudent 2: 82 PASS\nStudent 3: 47 FAIL\nStudent 4: 21 FAIL\nStudent 5: 28 FAIL\nStudent 6: 93 PASS\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Passed: 2 of 6\n"
+        },
+        {
+          "files": {
+            "grades.txt": "1\n57\n"
+          },
+          "out_files": {
+            "report.txt": "Student 1: 57 FAIL\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Passed: 0 of 1\n"
+        }
+      ]
+    },
+    {
+      "title": "Index of the maximum",
+      "function": "index_of_max",
+      "returns": "int",
+      "params": [
+        {
+          "name": "data",
+          "type": "const int[]",
+          "input": "list[int(-20..20)](1..12)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        }
+      ],
+      "prompt": "Write the function `index_of_max` that returns the index of the largest\nelement of `data`. If the largest value appears more than once, return the\nindex of its **first** occurrence. `size` is always at least 1.",
+      "reference": "int index_of_max(const int data[], int size)\n{\n    int best = 0;\n    for (int i = 1; i < size; i++) {\n        if (data[i] > data[best]) {\n            best = i;\n        }\n    }\n    return best;\n}\n",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "template": "c_index_of_max",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "data": "list[int(-20..20)](1..12)"
+      },
+      "file_data": {},
+      "signature": "int index_of_max(const int data[], int size)",
+      "examples": [
+        {
+          "call": "index_of_max({8, -14, 8}, 3)",
+          "result": "returns 0"
+        },
+        {
+          "call": "index_of_max({0, 12, -19, 10, 10, 15, 16, 11, 15, 2}, 10)",
+          "result": "returns 6"
+        },
+        {
+          "call": "index_of_max({-9}, 1)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "kind": "program",
+      "title": "Number the lines of a file",
+      "file_data": {
+        "text": "list[sentence(1..5)](0..8)"
+      },
+      "input_files": {
+        "input.txt": "{lines:text}\n"
+      },
+      "output_files": [
+        "numbered.txt"
+      ],
+      "missing_file_test": true,
+      "prompt": "Each line of `input.txt` holds a few words (at most 100 characters). Write a\nprogram that copies it to `numbered.txt`, putting the line number, a colon and a\nspace in front of every line (`1: the first line`). Then print\n`Lines: <count>`. Use `fgets` to read whole lines. If `input.txt` cannot be\nopened, print `Cannot open input.txt`.",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    char line[101];\n    FILE *in = fopen(\"input.txt\", \"r\");\n    if (in == NULL) {\n        printf(\"Cannot open input.txt\\n\");\n        return 1;\n    }\n    FILE *out = fopen(\"numbered.txt\", \"w\");\n    int count = 0;\n    while (fgets(line, sizeof line, in) != NULL) {\n        count++;\n        fprintf(out, \"%d: %s\", count, line);\n    }\n    fclose(in);\n    fclose(out);\n    printf(\"Lines: %d\\n\", count);\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 3,
+      "template": "c_file_number_lines",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {},
+      "stdin": "",
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "input.txt": "lamp coffee graph\nmoss river tree ubc list\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: lamp coffee graph\n2: moss river tree ubc list\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 2\n"
+        },
+        {
+          "files": {
+            "input.txt": "coffee salmon cat byte\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: coffee salmon cat byte\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 1\n"
+        }
+      ]
+    },
+    {
+      "title": "Count values in [-10, 25]",
+      "function": "count_in_range",
+      "returns": "int",
+      "params": [
+        {
+          "name": "data",
+          "type": "const int[]",
+          "input": "list[int(-50..50)](0..12)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        }
+      ],
+      "prompt": "Write the function `count_in_range` that returns how many elements of the\narray `data` (which has `size` elements) are between **-10** and **25**,\ninclusive.",
+      "reference": "int count_in_range(const int data[], int size)\n{\n    int count = 0;\n    for (int i = 0; i < size; i++) {\n        if (data[i] >= -10 && data[i] <= 25) {\n            count++;\n        }\n    }\n    return count;\n}\n",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "template": "c_count_in_range",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "data": "list[int(-50..50)](0..12)"
+      },
+      "file_data": {},
+      "signature": "int count_in_range(const int data[], int size)",
+      "examples": [
+        {
+          "call": "count_in_range({3, -7, -25, -39, 31, -3, -19, 27}, 8)",
+          "result": "returns 3"
+        },
+        {
+          "call": "count_in_range({33, 50, 44, 41}, 4)",
+          "result": "returns 0"
+        },
+        {
+          "call": "count_in_range({}, 0)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Count values above a threshold in a file",
+      "function": "count_above",
+      "returns": "int",
+      "params": [
+        {
+          "name": "filename",
+          "type": "const char[]",
+          "input": "choice(\"values.txt\")"
+        },
+        {
+          "name": "threshold",
+          "type": "int",
+          "input": "int(0..60)"
+        }
+      ],
+      "file_data": {
+        "values": "list[int(0..100)](0..15)"
+      },
+      "input_files": {
+        "values.txt": "{values}\n"
+      },
+      "missing_file_test": true,
+      "prompt": "Write the function `count_above` that opens the file named `filename`, reads all\nof the integers in it (separated by spaces), and returns how many are **strictly\ngreater** than `threshold`. If the file cannot be opened, return `-1`.\nRemember to close the file.",
+      "reference": "int count_above(const char filename[], int threshold)\n{\n    FILE *in = fopen(filename, \"r\");\n    if (in == NULL) {\n        return -1;\n    }\n    int x, count = 0;\n    while (fscanf(in, \"%d\", &x) == 1) {\n        if (x > threshold) count++;\n    }\n    fclose(in);\n    return count;\n}\n",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 2,
+      "template": "c_file_count_above",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "filename": "choice(\"values.txt\")",
+        "threshold": "int(0..60)"
+      },
+      "signature": "int count_above(const char filename[], int threshold)",
+      "examples": [
+        {
+          "files": {
+            "values.txt": "74\n"
+          },
+          "out_files": {},
+          "no_files": false,
+          "call": "count_above(\"values.txt\", 32)",
+          "result": "returns 1"
+        },
+        {
+          "files": {
+            "values.txt": "74 73 97 52 60 19 2 8 83\n"
+          },
+          "out_files": {},
+          "no_files": false,
+          "call": "count_above(\"values.txt\", 40)",
+          "result": "returns 6"
+        },
+        {
+          "files": {
+            "values.txt": "\n"
+          },
+          "out_files": {},
+          "no_files": false,
+          "call": "count_above(\"values.txt\", 0)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Count the words",
+      "prompt": "Write a function\n\n```c\nint countWords(const char str[]);\n```\n\nthat returns the number of **words** in `str`. A word is a run of one or more non-space characters. Words may be separated by **one or more** spaces, and the string may start or end with spaces. An empty string or a string of only spaces has 0 words.\n\nDo not modify `str`. Do not use any `string.h` functions other than `strlen`.",
+      "reference": "int countWords(const char str[]) {\n    int count = 0;\n    int inWord = 0;\n    int i;\n    for (i = 0; str[i] != '\\0'; i++) {\n        if (str[i] != ' ') {\n            if (!inWord) {\n                count++;\n                inWord = 1;\n            }\n        } else {\n            inWord = 0;\n        }\n    }\n    return count;\n}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          ""
+        ],
+        [
+          "   "
+        ],
+        [
+          "  apsc   one sixty  "
+        ],
+        [
+          "word"
+        ]
+      ],
+      "num_tests": 12,
+      "function": "countWords",
+      "kind": "function",
+      "params": [
+        {
+          "input": "str(0..30, lower| )",
+          "name": "str",
+          "type": "const char[]"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..30, lower| )"
+      },
+      "file_data": {},
+      "signature": "int countWords(const char str[])",
+      "examples": [
+        {
+          "call": "countWords(\"lrwoo|rleolwooowr|olooreow\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "countWords(\"l\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "countWords(\"\")",
+          "result": "returns 0"
+        }
+      ]
+    }
+  ]
+}

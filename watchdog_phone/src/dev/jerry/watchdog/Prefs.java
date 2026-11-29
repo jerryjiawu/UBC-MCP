@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 /** Settings + last known lockdown state, shared by the service and the setup screen. */
 final class Prefs {
-    static final String DEFAULT_URL = "http://10.200.118.212:8787/state.json";
+    static final String DEFAULT_URL = "http://10.200.222.14:8787/state.json";
     /** If study mode is on but the PC/NUC can't be reached for this long, unlock (so a dead
      *  server or leaving home can never trap the phone). */
     static final long FAILSAFE_MS = 30 * 60 * 1000L;
@@ -44,6 +44,15 @@ final class Prefs {
         }
         e.apply();
     }
+
+    /** Screen-time upload result: ok time (0 on failure) + error text. */
+    void recordUsage(long okAt, String error) {
+        SharedPreferences.Editor e = p.edit().putString("usage_error", error);
+        if (okAt > 0) e.putLong("usage_ok", okAt);
+        e.apply();
+    }
+    long usageOk() { return p.getLong("usage_ok", 0); }
+    String usageError() { return p.getString("usage_error", ""); }
 
     /** Heartbeat from the service so the setup screen can tell it's alive. */
     void beat(long now) { p.edit().putLong("beat", now).apply(); }

@@ -10,6 +10,7 @@ Signing key: watchdog_phone/keystore/watchdog.jks, created on first build and ke
 out of git. Keep it -- Android only installs updates signed with the same key.
 """
 import glob
+import hmac
 import os
 import secrets
 import shutil
@@ -19,6 +20,7 @@ import time
 import zipfile
 
 from PIL import Image
+from dotenv import dotenv_values
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "watchdog_app"))
 from artsplit import load_srgb, split  # noqa: E402
@@ -85,6 +87,24 @@ def main():
     os.makedirs(DIST, exist_ok=True)
 
     print("[1/6] resources")
+    token = (dotenv_values(os.path.join(os.path.dirname(HERE), ".env")).get("WATCHDOG_PHONE_TOKEN") or "").strip()
+    if not token:
+        sys.exit("WATCHDOG_PHONE_TOKEN missing from .env (the NUC upload token)")
+    # cloud lookup for when the NUC's IP changes: the screenshot-app server URL and a
+    # READ-ONLY key derived from its API secret (can read device IPs, nothing else)
+    cloud_url = cloud_read = ""
+    cloud_env = os.path.join(os.path.dirname(HERE), "screenshot-app", "windows-uploader", ".env")
+    if os.path.exists(cloud_env):
+        raw = open(cloud_env, encoding="utf-8-sig").read()
+        ce = {k.strip(): v.strip().strip('"') for k, v in (l.split("=", 1) for l in raw.splitlines() if "=" in l)}
+        if ce.get("SERVER_URL") and ce.get("API_SECRET"):
+            cloud_url = ce["SERVER_URL"].rstrip("/")
+            cloud_read = hmac.new(ce["API_SECRET"].encode(), b"device-read", "sha256").hexdigest()[:40]
+    with open(os.path.join(HERE, "res", "values", "secrets.xml"), "w", encoding="utf-8") as fh:
+        fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                 f'    <string name="watchdog_token" translatable="false">{token}</string>\n'
+                 f'    <string name="cloud_url" translatable="false">{cloud_url}</string>\n'
+                 f'    <string name="cloud_read_key" translatable="false">{cloud_read}</string>\n</resources>\n')
     if os.path.exists(ART_SRC):
         make_art()
     res_zip = os.path.join(BUILD, "res.zip")

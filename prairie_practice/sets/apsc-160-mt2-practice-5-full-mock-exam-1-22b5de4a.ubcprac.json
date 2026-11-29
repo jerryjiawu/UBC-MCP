@@ -1,0 +1,335 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 Practice 5 \u2014 Full Mock Exam (110 min)",
+  "description": "",
+  "settings": {
+    "time_limit_min": 110,
+    "max_attempts": 2,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "Sum of digits",
+      "function": "sum_digits",
+      "returns": "int",
+      "params": [
+        {
+          "name": "n",
+          "type": "int",
+          "input": "int(0..999999)"
+        }
+      ],
+      "edge_cases": [
+        [
+          0
+        ],
+        [
+          7
+        ],
+        [
+          10
+        ]
+      ],
+      "prompt": "Write the function `sum_digits` that returns the sum of the decimal digits of\nthe non-negative integer `n`. For example, `sum_digits(4096)` is `19`.",
+      "reference": "int sum_digits(int n)\n{\n    int sum = 0;\n    while (n > 0) {\n        sum += n % 10;\n        n /= 10;\n    }\n    return sum;\n}\n",
+      "language": "c",
+      "topic": "loops",
+      "difficulty": 1,
+      "template": "c_sum_digits",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "n": "int(0..999999)"
+      },
+      "file_data": {},
+      "signature": "int sum_digits(int n)",
+      "examples": [
+        {
+          "call": "sum_digits(279447)",
+          "result": "returns 33"
+        },
+        {
+          "call": "sum_digits(621365)",
+          "result": "returns 23"
+        },
+        {
+          "call": "sum_digits(0)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "kind": "program",
+      "title": "Sentinel-controlled loop",
+      "inputs": {
+        "nums": "list[int(0..100)](0..10)"
+      },
+      "stdin": "{nums} -1\n",
+      "prompt": "Write a program that reads non-negative integers until it reads `-1` (the\nsentinel, which is not part of the data). Then print\n\n```\nCount: <how many values were read>\nMaximum: <largest value>\n```\n\nIf no values were entered before `-1`, print only `No data`. No prompts.",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    int x, count = 0, max = 0;\n    scanf(\"%d\", &x);\n    while (x != -1) {\n        if (count == 0 || x > max) max = x;\n        count++;\n        scanf(\"%d\", &x);\n    }\n    if (count == 0) {\n        printf(\"No data\\n\");\n    } else {\n        printf(\"Count: %d\\n\", count);\n        printf(\"Maximum: %d\\n\", max);\n    }\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "loops",
+      "difficulty": 2,
+      "template": "c_prog_sentinel",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "56 58 67 52 42 44 -1\n",
+          "stdout": "Count: 6\nMaximum: 67\n"
+        },
+        {
+          "stdin": "49 20 35 47 -1\n",
+          "stdout": "Count: 4\nMaximum: 49\n"
+        }
+      ]
+    },
+    {
+      "title": "Harmonic series",
+      "function": "harmonic",
+      "returns": "double",
+      "params": [
+        {
+          "name": "n",
+          "type": "int",
+          "input": "int(1..50)"
+        }
+      ],
+      "edge_cases": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "prompt": "Write the function `harmonic` that returns the sum\n`1 + 1/2 + 1/3 + ... + 1/n` as a `double` (`n >= 1`).",
+      "reference": "double harmonic(int n)\n{\n    double sum = 0.0;\n    for (int i = 1; i <= n; i++) {\n        sum += 1.0 / i;\n    }\n    return sum;\n}\n",
+      "language": "c",
+      "topic": "loops",
+      "difficulty": 2,
+      "template": "c_series_sum",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "n": "int(1..50)"
+      },
+      "file_data": {},
+      "signature": "double harmonic(int n)",
+      "examples": [
+        {
+          "call": "harmonic(15)",
+          "result": "returns 3.31823"
+        },
+        {
+          "call": "harmonic(37)",
+          "result": "returns 4.20159"
+        },
+        {
+          "call": "harmonic(1)",
+          "result": "returns 1"
+        }
+      ]
+    },
+    {
+      "kind": "program",
+      "title": "Number the lines of a file",
+      "file_data": {
+        "text": "list[sentence(1..5)](0..8)"
+      },
+      "input_files": {
+        "input.txt": "{lines:text}\n"
+      },
+      "output_files": [
+        "numbered.txt"
+      ],
+      "missing_file_test": true,
+      "prompt": "Each line of `input.txt` holds a few words (at most 100 characters). Write a\nprogram that copies it to `numbered.txt`, putting the line number, a colon and a\nspace in front of every line (`1: the first line`). Then print\n`Lines: <count>`. Use `fgets` to read whole lines. If `input.txt` cannot be\nopened, print `Cannot open input.txt`.",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    char line[101];\n    FILE *in = fopen(\"input.txt\", \"r\");\n    if (in == NULL) {\n        printf(\"Cannot open input.txt\\n\");\n        return 1;\n    }\n    FILE *out = fopen(\"numbered.txt\", \"w\");\n    int count = 0;\n    while (fgets(line, sizeof line, in) != NULL) {\n        count++;\n        fprintf(out, \"%d: %s\", count, line);\n    }\n    fclose(in);\n    fclose(out);\n    printf(\"Lines: %d\\n\", count);\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 3,
+      "template": "c_file_number_lines",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {},
+      "stdin": "",
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "input.txt": "lamp coffee graph\nmoss river tree ubc list\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: lamp coffee graph\n2: moss river tree ubc list\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 2\n"
+        },
+        {
+          "files": {
+            "input.txt": "coffee salmon cat byte\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: coffee salmon cat byte\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 1\n"
+        }
+      ]
+    },
+    {
+      "title": "Caesar cipher (in place)",
+      "prompt": "Write a function\n\n```c\nvoid caesarShift(char str[], int shift);\n```\n\nthat encrypts `str` **in place** by shifting every letter forward `shift` places in the alphabet (0 \u2264 `shift` \u2264 25), wrapping around from `z` to `a`.\n\n- Lowercase letters stay lowercase and uppercase letters stay uppercase.\n- Every other character (digits, spaces, punctuation) is left unchanged.\n\nExample: with shift 3, `\"Hello, World xyz!\"` becomes `\"Khoor, Zruog abc!\"`.",
+      "reference": "void caesarShift(char str[], int shift) {\n    int i;\n    for (i = 0; str[i] != '\\0'; i++) {\n        if (str[i] >= 'a' && str[i] <= 'z') {\n            str[i] = 'a' + (str[i] - 'a' + shift) % 26;\n        } else if (str[i] >= 'A' && str[i] <= 'Z') {\n            str[i] = 'A' + (str[i] - 'A' + shift) % 26;\n        }\n    }\n}",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          "",
+          5
+        ],
+        [
+          "xyz XYZ",
+          3
+        ],
+        [
+          "Hello, World!",
+          0
+        ],
+        [
+          "abc",
+          25
+        ]
+      ],
+      "num_tests": 12,
+      "function": "caesarShift",
+      "kind": "function",
+      "params": [
+        {
+          "input": "str(0..25, text)",
+          "name": "str",
+          "type": "char[]"
+        },
+        {
+          "input": "int(0..25)",
+          "name": "shift",
+          "type": "int"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "str": "str(0..25, text)",
+        "shift": "int(0..25)"
+      },
+      "file_data": {},
+      "signature": "void caesarShift(char str[], int shift)",
+      "examples": [
+        {
+          "call": "caesarShift(\"euanGBNvtPnoQeLWFrN\", 6)",
+          "result": "str = \"kagtMHTbzVtuWkRCLxT\""
+        },
+        {
+          "call": "caesarShift(\" YkAxM X\", 25)",
+          "result": "str = \" XjZwL W\""
+        },
+        {
+          "call": "caesarShift(\"\", 5)",
+          "result": "str = \"\""
+        }
+      ]
+    },
+    {
+      "title": "Three-point moving average",
+      "prompt": "To smooth noisy readings, write a function\n\n```c\nvoid movingAverage(const double data[], int size, double out[]);\n```\n\nthat fills `out` so that `out[i]` is the average of `data[i-1]`, `data[i]` and `data[i+1]`. At the two ends, average only the neighbours that exist: `out[0]` averages `data[0]` and `data[1]`, and if `size` is 1 then `out[0] = data[0]`.\n\n`size` is at least 1. Example: `{1, 2, 3, 4}` \u2192 `{1.5, 2.0, 3.0, 3.5}`.",
+      "reference": "void movingAverage(const double data[], int size, double out[]) {\n    int i;\n    int j;\n    int n;\n    double sum;\n    for (i = 0; i < size; i++) {\n        sum = 0.0;\n        n = 0;\n        for (j = i - 1; j <= i + 1; j++) {\n            if (j >= 0 && j < size) {\n                sum += data[j];\n                n++;\n            }\n        }\n        out[i] = sum / n;\n    }\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          [
+            5
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      ],
+      "num_tests": 12,
+      "function": "movingAverage",
+      "kind": "function",
+      "params": [
+        {
+          "input": "list[float(-50..50)](1..12)",
+          "name": "data",
+          "type": "const double[]"
+        },
+        {
+          "name": "size",
+          "size_of": "data",
+          "type": "int"
+        },
+        {
+          "name": "out",
+          "out_len": "data",
+          "type": "double[]"
+        }
+      ],
+      "returns": "void",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "list[float(-50..50)](1..12)"
+      },
+      "file_data": {},
+      "signature": "void movingAverage(const double data[], int size, double out[])",
+      "examples": [
+        {
+          "call": "movingAverage({32.15, 21.51, -38.47, -4.9, 6.11, -9.51, -11.77, 6.97, 17.91, 39.86}, 10, out)",
+          "result": "out = {26.83, 5.06333, -7.28667, -12.42, -2.76667, -5.05667, -4.77, 4.37, 21.58, 28.885}"
+        },
+        {
+          "call": "movingAverage({-34.82, 24.4, -6.13, 11.31, -41.68, -49.95, 19.29, -1.24}, 8, out)",
+          "result": "out = {-5.21, -5.51667, 9.86, -12.1667, -26.7733, -24.1133, -10.6333, 9.025}"
+        },
+        {
+          "call": "movingAverage({5}, 1, out)",
+          "result": "out = {5}"
+        }
+      ]
+    }
+  ]
+}

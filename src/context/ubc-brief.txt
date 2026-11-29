@@ -1,58 +1,59 @@
-UBC BRIEF — updated Mon Nov 09  11:01 PST
+UBC BRIEF — updated Sun Nov 15  12:50 PM PST
 
 >> DO NEXT
-1. CHEM 154 Achieve Assignment #7 (Energy & Chemistry) - 45 min - due TONIGHT 11:59 PM, zero grace.
-2. Book APSC 160 PrairieTest: Quiz 6 + Midterm 2 - 10 min - no seat booked yet, window opens Mon, ORCA fills fast.
-3. MATH 100 WW9 - 2-3 hrs - due Thu 11:59 PM, still 0/27 problems, biggest unstarted load.
-4. PrairieLearn PreLab5 (Arrays) + PreLab6 (Strings) - 75 min - both "Not started," likely gate the Nov 16 lab quiz.
-5. 6 small APSC 100 items (quizzes/video/letter/team spec) - 60 min - all due Thu ~8 AM.
-6. PHYS 157 Written HW 6 + Reading Quiz Wk10 - 45 min - due Fri (HW 11:59 PM, quiz ~8 AM).
-7. Email APSC 100 module lead re: Cardboard Chair concession - 15 min - locked 3+ weeks, only path left.
-8. Re-run Google Tasks auth: python google_tasks_mcp.py --auth - 5 min - task list has been blind ~3 weeks.
+   1. PrairieLearn PreLab6 (Strings) — 30-45 min — still 0%, gates Tue 1pm Lab Quiz 6 (booked, ORCA BUCH B101)
+   2. WeBWorK WW10 — 2-3 hrs — 0% done, 17 problems, due Wed Nov 18 ~11pm
+   3. CHEM 154 Achieve Assignment #8 (Entropy/Gibbs) — ~1 hr — unsubmitted, due Mon Nov 16 ~11pm
+   4. APSC 100 Team Target Design Specs 2 (Updated) — check w/ team — unsubmitted, due Mon Nov 16 ~7am
+   5. MATH 100 ComPAIR #3 answer phase — ~30 min — write+scan a solution, closes Tue Nov 17 ~11pm
+   6. WRDS 150 Peer Review Draft (Lit Review, 1200+ words) — 2+ hrs — unsubmitted, due Wed Nov 18 ~11pm
+   7. Book PrairieTest slot for APSC 160 Lab Quiz 7 — 5 min — window Mon Nov 23-Fri Nov 27, not yet reserved
+   8. APSC 160 Studio Week 11 Submission — short — due Tue Nov 17 ~11am
+   Today: #1, start #2. Mon: #4 before class, #3 tonight. Tue: #5+#8+#7 before 1pm quiz. Wed-Thu: finish
+   #2 and #6, then review for Thu 4pm APSC160 Midterm 2 + Fri 6:30pm CHEM Midterm 2.
 
-Today (break, no class): finish #1 tonight, book #2 anytime today.
-Tue/Wed (still break, free days): push hard on WW9 (#3) and both PreLabs (#4); clear #5-#7 before Thu AM.
-
-[!] BLOCKERS
-PreLab5 (Arrays) & PreLab6 (Strings) not started -> gate the APSC 160 lab quiz in the Nov 16-20 window
-PrairieTest seat not booked -> APSC 160 Quiz 6 (Nov 16-20) and Midterm 2 (Nov 16-19)
-PHYS 157 ORCA Quiz 3 shows Nov 16-21 on PrairieTest but has no booking link yet -> not open for registration, recheck
-CHEM 154 Stemble pre-lab -> no in-lab session Nov 9 or Nov 16; next one is Nov 30 (pre-lab opens ~Nov 23)
+[!] BLOCKERS — no feed will ever remind you
+   PrairieLearn PreLab6 (Strings) still 0% -> gates Lab Quiz 6, Tue Nov 17, 1pm, ORCA BUCH B101.
+   APSC 160 Quiz 7 window (Mon Nov 23-Fri Nov 27) open on PrairieTest but NO slot booked yet.
+   Stemble pre-lab for CHEM 154 Expt 15 -> gates Mon Nov 30 in-lab Zoom; can't check (separate login, standing).
+   PHYS 157 next ORCA quiz already booked: Quiz 3, Sat Nov 21, 5pm, ICCS 014 — no action needed.
 
 [!] OVERDUE
-Cardboard Chair Video Pitch (APSC 100) - locked & unsubmitted since Oct 19/26, needs instructor concession (unresolved 3+ weeks)
+   APSC 160 Lab Quiz 5 shows unsubmitted on Canvas (due Nov 8) but PrairieLearn's assessment list has no
+     Lab5 entry either — unclear if real or a sync artifact; verify on PrairieLearn directly.
+   Non-actionable (carried, unchanged): PHYS 157 MP Homework 1 (Mastering scores hidden til term end);
+     APSC 100's old CAD2-ComPAIR reminder (locked, no grade impact).
+TODAY — Sunday Nov 15
+   No classes. Nothing due today.
 
-TODAY — Mon Nov 09
-Midterm break (no classes) - CHEM 154 Achieve Assignment #7 due 11:59 PM tonight, still unsubmitted.
+TUESDAY IS THE PILEUP — Nov 17
+   ~11:00 AM  APSC 100 Studio Week 11 Submission due
+    1:00 PM   APSC 160 Lab Quiz 6 at ORCA, BUCH B101, 50 min — PreLab6 must be done first
+    3:30 PM   APSC 160 lecture, WESB 100
+   ~10:59 PM  MATH 100 ComPAIR #3 answer/submission phase closes (also PHYS157 optional regrade form)
 
-THURSDAY IS THE PILEUP — Nov 12, classes resume
-~8:00        6x APSC 100 items due: Letter Exercise, CAD/OT/RapidProto quizzes, Video 3, Team Design Spec 1 (DST quirk, see note below - verify exact time)
-11:00-12:30  CHEM 154 lecture, CHEM B250
-13:00-14:00  MATH 100 small class, BUCH B313
-15:30-17:00  APSC 160 lecture, WESB 100
-19:00-22:00  WRDS 150 lecture, LIFE 2109
-23:59        MATH 100 WW9 due (0/27 as of this morning)
 --- reference ----------------------------------------------------------
 
-NEXT 7 DAYS
-Mon Nov 09 (today)  midterm break, no class                             CHEM154 Assignment#7 due 11:59P
-Tue Nov 10          midterm break, no class                             WeBWorK WW10 opens 12:01A
-Wed Nov 11          midterm break / Remembrance Day                     nothing due
-Thu Nov 12          classes resume: CHEM154 11-12:30, MATH100 1-2P,     6 APSC100 items ~8A; WW9 due 11:59P
-                    APSC160 3:30-5P, WRDS150 7-10P
-Fri Nov 13          APSC100 8-9A, PHYS157 9-10A                         PHYS157 ReadingQuiz Wk10 ~8A; WrittenHW6 due 11:59P
-Sat Nov 14          nothing scheduled
-Sun Nov 15          nothing scheduled
-Mon Nov 16          APSC100 8-9A+studio 10-12, APSC160 3:30-5P          PrairieTest windows OPEN (Quiz6/Midterm2); CHEM154
-                                                                         Assignment#8 due 11:59P; APSC100 Wk11 items+TeamSub2 ~8A
+NEXT 7 DAYS (times already shifted 1hr earlier than Canvas/Brightspace's nominal label — see STATUS)
+Mon Nov16  APSC100 lec 8-9 + studio 10-12 | TDS2(Updated) due ~7am | CHEM154 Achieve#8 due ~11pm
+Tue Nov17  see pileup above
+Wed Nov18  MATH100 lg class 12-2 IRC2 | WRDS150 Peer Review Draft due ~11pm | WW11 opens ~11pm
+Thu Nov19  MATH100 sm class 1-2 | PHYS157 tut 2-3 | APSC160 Midterm 2, 4pm, ORCA ICCS008 (booked)
+           | WW10 due ~11pm
+Fri Nov20  APSC100 lec 8-9 | APSC160 lec 3:30-5 | CHEM154 Midterm 2, 6:30-7:30pm (room unconfirmed)
+           | ComPAIR#3 comparison phase closes | PHYS157 Written HW7 due | APSC100 oral presentation
+           (Google Tasks lists the APSC100 "Module 2 oral presentation" due Fri — conflicts with the
+           studio-is-Monday-only pattern; verify which day it's actually in)
+Sat Nov21  PHYS157 Quiz 3, 5pm, ORCA ICCS014 (booked)
+Sun Nov22  nothing scheduled
 
 STATUS
-MATH100 WeBWorK: WW1-8 all 100%; WW9 0% (0/27, due Thu); WW10 opens Nov 11, 12:01A; Diagnostic 76% (closed)
-APSC160 PrairieLearn: WS1-21 all 100%; Lab0-2 100%, Lab3 72%; PreLab1-3 100%, PreLab4 50%, PreLab5/6 Not started, PreLab7 opens Nov 17
-Google Tasks: UNREACHABLE (invalid_grant), ~3 weeks running. Fix: run python google_tasks_mcp.py --auth in the UBC MCP folder on this laptop.
-Cardboard Chair Video Pitch: still locked + unsubmitted, unchanged, needs concession.
-Module 1 iPeer Evaluation: now shows graded - resolved since the last check.
-Note: Nov 12/13 due-times convert to ~7:00 AM via timezone math, but Canvas's own reminder text says "8 AM" - likely the same DST-export
-quirk as the known 06:59Z-shift bug. This brief uses 8 AM; verify directly on Canvas if exact timing matters.
-Not re-checked this run: PHYS157 (Oct30) and APSC100 (Nov2) midterm grades, Workday final exam dates, CHEM154 Achieve % on open
-assignments, WRDS150 Peer Review Draft (due Wed Nov 18, just past this window), the unresolved "EDTSO" Design Team Safety Module 5 Quiz.
+DST note: Canvas/Brightspace due_at timestamps still use a fixed UTC-7 offset post-Nov1 DST change;
+  nominal "11:59pm"/"8am" cutoffs are ~1hr earlier in real Pacific time (confirmed via WeBWorK's own
+  "MST"-labeled open time + raw Brightspace ICS offsets). All times above are the adjusted (earlier,
+  safer) ones. PrairieTest's "(PDT)" labels look stale too but likely cosmetic only — booked times taken
+  at face value. WeBWorK: WW1-9 100%, WW10 0% (due Wed), WW11 opens Wed night, Tutorial 0/7 (optional).
+  APSC160 PrairieLearn: WS1-21 100%, WS22 (Strings practice) 16%, Lab0-4 100/100/100/72/100,
+  PreLab1-3 100%, PreLab4 50%, PreLab5 "Not started" (stale, its quiz already passed), PreLab6 0%,
+  PreLab7/8 not started (not due yet). Google Tasks reachable this run (was down since ~Oct19) — ~57
+  open items pulled from "School Assignments", matches Canvas/Brightspace feeds; no action taken (read-only).

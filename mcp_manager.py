@@ -44,6 +44,10 @@ SERVERS = {
     ),
     "prairie-practice-app": os.path.join(PROJECT_ROOT, "prairie_practice", "app.py"),
     "ssh-mcp": os.path.join(PROJECT_ROOT, "ssh_mcp.py"),
+    "fitness-sync": os.path.join(PROJECT_ROOT, "fitness.py"),
+    "screentime-sync": os.path.join(PROJECT_ROOT, "watchdog_app", "screentime.py"),
+    "nuc-locator": os.path.join(PROJECT_ROOT, "nuc_locator.py"),
+    "habitica-mcp": os.path.join(PROJECT_ROOT, "habitica_mcp.py"),
 }
 if not IS_WINDOWS:
     SERVERS = {k: v for k, v in SERVERS.items() if k not in WINDOWS_ONLY}

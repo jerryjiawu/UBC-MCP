@@ -1,0 +1,313 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 Practice 4 \u2014 Hard",
+  "description": "",
+  "settings": {
+    "time_limit_min": 80,
+    "max_attempts": 3,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "Array average",
+      "function": "average",
+      "returns": "double",
+      "params": [
+        {
+          "name": "data",
+          "type": "const int[]",
+          "input": "list[int(0..100)](1..10)"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "size_of": "data"
+        }
+      ],
+      "prompt": "Write the function `average` that returns the average (mean) of the `size`\nintegers in `data` as a `double`. `size` is always at least 1.",
+      "reference": "double average(const int data[], int size)\n{\n    int sum = 0;\n    for (int i = 0; i < size; i++) {\n        sum += data[i];\n    }\n    return (double)sum / size;\n}\n",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 1,
+      "template": "c_average",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "data": "list[int(0..100)](1..10)"
+      },
+      "file_data": {},
+      "signature": "double average(const int data[], int size)",
+      "examples": [
+        {
+          "call": "average({18, 4, 54, 27, 47, 59, 2, 40, 85}, 9)",
+          "result": "returns 37.3333"
+        },
+        {
+          "call": "average({96, 54, 96, 52}, 4)",
+          "result": "returns 74.5"
+        },
+        {
+          "call": "average({24}, 1)",
+          "result": "returns 24"
+        }
+      ]
+    },
+    {
+      "kind": "program",
+      "title": "Number the lines of a file",
+      "file_data": {
+        "text": "list[sentence(1..5)](0..8)"
+      },
+      "input_files": {
+        "input.txt": "{lines:text}\n"
+      },
+      "output_files": [
+        "numbered.txt"
+      ],
+      "missing_file_test": true,
+      "prompt": "Each line of `input.txt` holds a few words (at most 100 characters). Write a\nprogram that copies it to `numbered.txt`, putting the line number, a colon and a\nspace in front of every line (`1: the first line`). Then print\n`Lines: <count>`. Use `fgets` to read whole lines. If `input.txt` cannot be\nopened, print `Cannot open input.txt`.",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    char line[101];\n    FILE *in = fopen(\"input.txt\", \"r\");\n    if (in == NULL) {\n        printf(\"Cannot open input.txt\\n\");\n        return 1;\n    }\n    FILE *out = fopen(\"numbered.txt\", \"w\");\n    int count = 0;\n    while (fgets(line, sizeof line, in) != NULL) {\n        count++;\n        fprintf(out, \"%d: %s\", count, line);\n    }\n    fclose(in);\n    fclose(out);\n    printf(\"Lines: %d\\n\", count);\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "file_io",
+      "difficulty": 3,
+      "template": "c_file_number_lines",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {},
+      "stdin": "",
+      "function": "main",
+      "examples": [
+        {
+          "files": {
+            "input.txt": "lamp coffee graph\nmoss river tree ubc list\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: lamp coffee graph\n2: moss river tree ubc list\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 2\n"
+        },
+        {
+          "files": {
+            "input.txt": "coffee salmon cat byte\n"
+          },
+          "out_files": {
+            "numbered.txt": "1: coffee salmon cat byte\n"
+          },
+          "no_files": false,
+          "stdin": "",
+          "stdout": "Lines: 1\n"
+        }
+      ]
+    },
+    {
+      "title": "Row with the largest sum",
+      "function": "max_row",
+      "returns": "int",
+      "params": [
+        {
+          "name": "grid",
+          "type": "const int[][5]",
+          "input": "grid[int(-9..9)](1..6, 5..5)"
+        },
+        {
+          "name": "rows",
+          "type": "int",
+          "rows_of": "grid"
+        }
+      ],
+      "prompt": "`grid` is a 2D array with `rows` rows and 5 columns. Write `max_row` that\nreturns the index of the row whose elements have the largest sum (the first\nsuch row if there is a tie).",
+      "reference": "int max_row(const int grid[][5], int rows)\n{\n    int best = 0, best_sum = 0;\n    for (int r = 0; r < rows; r++) {\n        int sum = 0;\n        for (int c = 0; c < 5; c++) sum += grid[r][c];\n        if (r == 0 || sum > best_sum) {\n            best = r;\n            best_sum = sum;\n        }\n    }\n    return best;\n}\n",
+      "language": "c",
+      "topic": "2d_arrays",
+      "difficulty": 2,
+      "template": "c_max_row",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "grid": "grid[int(-9..9)](1..6, 5..5)"
+      },
+      "file_data": {},
+      "signature": "int max_row(const int grid[][5], int rows)",
+      "examples": [
+        {
+          "call": "max_row({{2, -1, -2, 0, -9}, {-2, -2, -9, 2, 3}, {-8, -2, -8, -9, -7}, {-5, 6, -1, 5, -3}, {7, -7, 4, 3, -1}}, 5)",
+          "result": "returns 4"
+        },
+        {
+          "call": "max_row({{-1, -9, -2, -2, 4}, {9, 7, -1, 1, -8}, {5, -2, 3, -9, -1}}, 3)",
+          "result": "returns 1"
+        },
+        {
+          "call": "max_row({{-7, 3, -6, 8, -1}}, 1)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Sort three values",
+      "function": "sort3",
+      "returns": "void",
+      "params": [
+        {
+          "name": "a",
+          "type": "int*",
+          "input": "int(-9..9)"
+        },
+        {
+          "name": "b",
+          "type": "int*",
+          "input": "int(-9..9)"
+        },
+        {
+          "name": "c",
+          "type": "int*",
+          "input": "int(-9..9)"
+        }
+      ],
+      "edge_cases": [
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "prompt": "Write the function `sort3` that rearranges the three integers pointed to by\n`a`, `b` and `c` so that afterwards `*a <= *b <= *c`.",
+      "reference": "static void swap_ints(int *x, int *y)\n{\n    int t = *x;\n    *x = *y;\n    *y = t;\n}\n\nvoid sort3(int *a, int *b, int *c)\n{\n    if (*a > *b) swap_ints(a, b);\n    if (*b > *c) swap_ints(b, c);\n    if (*a > *b) swap_ints(a, b);\n}\n",
+      "language": "c",
+      "topic": "pointers",
+      "difficulty": 2,
+      "template": "c_sort3",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "a": "int(-9..9)",
+        "b": "int(-9..9)",
+        "c": "int(-9..9)"
+      },
+      "file_data": {},
+      "signature": "void sort3(int *a, int *b, int *c)",
+      "examples": [
+        {
+          "call": "a = 6, b = 8, c = 6; sort3(&a, &b, &c)",
+          "result": "*a = 6; *b = 6; *c = 8"
+        },
+        {
+          "call": "a = 7, b = 9, c = 2; sort3(&a, &b, &c)",
+          "result": "*a = 2; *b = 7; *c = 9"
+        },
+        {
+          "call": "a = 3, b = 2, c = 1; sort3(&a, &b, &c)",
+          "result": "*a = 1; *b = 2; *c = 3"
+        }
+      ]
+    },
+    {
+      "title": "Longest run of equal values",
+      "prompt": "A sensor logs one integer per second. Write a function\n\n```c\nint longestRun(const int data[], int size);\n```\n\nthat returns the length of the **longest run of consecutive equal values** in `data`. For example, `{1, 1, 2, 2, 2, 3}` has runs of length 2, 3 and 1, so the function returns 3. Return 0 if `size` is 0.\n\nDo not modify the array.",
+      "reference": "int longestRun(const int data[], int size) {\n    int best = 0;\n    int run = 0;\n    int i;\n    for (i = 0; i < size; i++) {\n        if (i > 0 && data[i] == data[i - 1]) {\n            run++;\n        } else {\n            run = 1;\n        }\n        if (run > best) {\n            best = run;\n        }\n    }\n    return best;\n}",
+      "language": "c",
+      "topic": "arrays",
+      "difficulty": 3,
+      "points": 10,
+      "constraints": {},
+      "edge_cases": [
+        [
+          []
+        ],
+        [
+          [
+            7
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            2,
+            3,
+            3,
+            3
+          ]
+        ]
+      ],
+      "num_tests": 12,
+      "function": "longestRun",
+      "kind": "function",
+      "params": [
+        {
+          "input": "list[int(0..3)](0..15)",
+          "name": "data",
+          "type": "const int[]"
+        },
+        {
+          "name": "size",
+          "size_of": "data",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "visible_failures": 3,
+      "inputs": {
+        "data": "list[int(0..3)](0..15)"
+      },
+      "file_data": {},
+      "signature": "int longestRun(const int data[], int size)",
+      "examples": [
+        {
+          "call": "longestRun({0, 1, 1}, 3)",
+          "result": "returns 2"
+        },
+        {
+          "call": "longestRun({2, 3, 3, 3}, 4)",
+          "result": "returns 3"
+        },
+        {
+          "call": "longestRun({}, 0)",
+          "result": "returns 0"
+        }
+      ]
+    }
+  ]
+}

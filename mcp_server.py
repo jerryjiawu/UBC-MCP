@@ -272,7 +272,7 @@ def close_tab(index: int = -1) -> str:
 
 
 @mcp.tool()
-def get_page_content(max_chars: int = 5000) -> str:
+def get_page_content(max_chars: int = 3000) -> str:
     """Return the visible text of the current page in the shared browser, truncated to max_chars."""
     driver = _get_driver()
     text = driver.find_element(By.TAG_NAME, "body").text
@@ -396,11 +396,17 @@ def execute_script(code: str) -> str:
 
 
 @mcp.tool()
-def fetch_api(url: str, method: str = "GET", body: str = "") -> str:
+def fetch_api(url: str, method: str = "GET", body: str = "", fields: str = "", max_chars: int = 20000) -> str:
     """Call an API endpoint using the current page's authenticated session (cookies) and return the response.
 
     'url' may be a path (resolved against the current page's origin) or a full URL. On assignment
     platforms only GET/HEAD are allowed -- this tool cannot be used to submit or edit work there.
+
+    'fields': optional comma-separated keys to keep from each JSON object (applied to every item of a
+    list response). Dotted paths reach into nested objects, e.g.
+    "id,name,due_at,points_possible,submission.workflow_state". Use it on Canvas -- full objects are
+    mostly noise (secure_params, LTI metadata) and get truncated. 'max_chars' caps the output; a
+    truncation note is appended when it is hit.
     """
     driver = _get_driver()
     host = _current_host(driver)
@@ -423,7 +429,204 @@ def fetch_api(url: str, method: str = "GET", body: str = "") -> str:
         result = driver.execute_async_script(script, url, method, body or None)
     except Exception as e:
         return f"error: {e}"
-    return json.dumps(result)[:20000]
+    return _format_api_result(result, fields, max_chars)
+
+
+def _pick_fields(obj, paths):
+    """Keep only the given (possibly dotted) key paths from a dict; recurse into lists."""
+    if isinstance(obj, list):
+        return [_pick_fields(item, paths) for item in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out = {}
+    for path in paths:
+        head, _, rest = path.partition(".")
+        if head not in obj:
+            continue
+        if rest:
+            sub = _pick_fields(obj[head], [rest])
+            if isinstance(sub, dict) and isinstance(out.get(head), dict):
+                out[head].update(sub)
+            else:
+                out[head] = sub
+        else:
+            out[head] = obj[head]
+    return out
+
+
+def _format_api_result(result, fields: str = "", max_chars: int = 20000) -> str:
+    """Parse a JSON body (so it isn't double-escaped), optionally filter fields, and cap the size."""
+    if isinstance(result, dict) and isinstance(result.get("body"), str):
+        try:
+            parsed = json.loads(result["body"])
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            if fields:
+                paths = [f.strip() for f in fields.split(",") if f.strip()]
+                parsed = _pick_fields(parsed, paths)
+            result = {**result, "body": parsed}
+    text = json.dumps(result, separators=(",", ":"), ensure_ascii=False, default=str)
+    max_chars = max(1000, int(max_chars or 20000))
+    if len(text) > max_chars:
+        return text[:max_chars] + (
+            f"\n...[TRUNCATED: {len(text)} chars total, showing {max_chars}. "
+            "Use 'fields' to drop unneeded keys or a smaller per_page.]"
+        )
+    return text
+
+
+# --- Canvas shortcuts ------------------------------------------------------
+# One call returns exactly what an agent needs, instead of 5-10 exploratory
+# fetch/open/screenshot calls. Uses CANVAS_TOKEN from .env when set (direct
+# HTTPS, no browser); otherwise falls back to the logged-in browser session.
+# Both paths are GET-only.
+CANVAS_BASE = "https://canvas.ubc.ca"
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _html_to_text(html: str | None, limit: int = 4000) -> str:
+    import html as _html
+
+    if not html:
+        return ""
+    text = re.sub(r"(?i)<\s*(br|/p|/li|/h\d|/tr)\s*/?>", "\n", html)
+    text = re.sub(r"(?i)<\s*li[^>]*>", "- ", text)
+    text = _html.unescape(_TAG_RE.sub("", text))
+    text = re.sub(r"[ \t\xa0]+", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n", text).strip()
+    return text if len(text) <= limit else text[:limit] + " ...[truncated]"
+
+
+def _local_time(iso: str | None) -> str:
+    """Canvas UTC timestamp -> this machine's local time (matches Google Calendar)."""
+    if not iso:
+        return "no due date"
+    from datetime import datetime
+
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
+    except ValueError:
+        return iso
+    return dt.strftime("%a %b %d, %I:%M %p").replace(" 0", " ")
+
+
+def _canvas_get(path: str):
+    """GET a Canvas API path; returns parsed JSON (follows pagination with a token)."""
+    token = os.getenv("CANVAS_TOKEN", "").strip()
+    url = path if path.startswith("http") else CANVAS_BASE + path
+    if token:
+        out, pages = None, 0
+        while url and pages < 10:
+            r = requests.get(url, headers={"Authorization": f"Bearer {token}"}, timeout=20)
+            if r.status_code == 401:
+                raise RuntimeError("CANVAS_TOKEN rejected (401): regenerate it in Canvas > Settings")
+            r.raise_for_status()
+            data = r.json()
+            if not isinstance(data, list):
+                return data
+            out = (out or []) + data
+            url = r.links.get("next", {}).get("url")
+            pages += 1
+        return out
+    # Browser fallback: must be on the Canvas origin for the session cookies to apply.
+    driver = _get_driver()
+    if _current_host(driver) != urlparse(CANVAS_BASE).hostname:
+        driver.get(CANVAS_BASE)
+    script = """
+    var cb = arguments[arguments.length - 1];
+    fetch(arguments[0], {credentials: 'include', headers: {'Accept': 'application/json'}})
+      .then(function(r) { return r.text().then(function(t) { cb({status: r.status, body: t}); }); })
+      .catch(function(e) { cb({status: 0, body: String(e)}); });
+    """
+    driver.set_script_timeout(20)
+    res = driver.execute_async_script(script, url)
+    if res.get("status") != 200:
+        raise RuntimeError(f"Canvas returned {res.get('status')}: {str(res.get('body'))[:200]}")
+    return json.loads(res["body"].replace("while(1);", "", 1))
+
+
+@mcp.tool()
+def canvas_find_assignments(course_id: int, search: str = "") -> str:
+    """List a Canvas course's assignments compactly (id | name | local due | points | status).
+    Optional 'search' filters by name. Prefer this over browsing or raw fetch_api."""
+    q = f"/api/v1/courses/{course_id}/assignments?per_page=100&include[]=submission&order_by=due_at"
+    if search:
+        q += "&search_term=" + requests.utils.quote(search)
+    try:
+        items = _canvas_get(q) or []
+    except Exception as e:
+        return f"error: {e}"
+    lines = []
+    for a in items:
+        sub = a.get("submission") or {}
+        graded = sub.get("score") is not None
+        state = f"graded {sub.get('score')}/{a.get('points_possible')}" if graded else (sub.get("workflow_state") or "?")
+        lines.append(f"{a['id']} | {a.get('name', '').strip()} | {_local_time(a.get('due_at'))} | "
+                     f"{a.get('points_possible')} pts | {state}")
+    return "\n".join(lines) or "no assignments found"
+
+
+@mcp.tool()
+def canvas_assignment(course_id: int, assignment_id: int, include_rubric: bool = True, max_desc_chars: int = 4000) -> str:
+    """Everything about ONE Canvas assignment in one call: name, local due date, points, file types,
+    description as plain text, rubric criteria, and your submission status/score. Linked
+    instruction files are listed by id; read them with download_file + read_pdf only if needed."""
+    try:
+        a = _canvas_get(f"/api/v1/courses/{course_id}/assignments/{assignment_id}?include[]=submission")
+    except Exception as e:
+        return f"error: {e}"
+    sub = a.get("submission") or {}
+    exts = a.get("allowed_extensions") or []
+    out = [
+        f"# {a.get('name', '').strip()}  (course {course_id}, id {assignment_id})",
+        f"Due: {_local_time(a.get('due_at'))} | Points: {a.get('points_possible')} | "
+        f"Types: {', '.join(a.get('submission_types') or [])}" + (f" ({', '.join(exts)})" if exts else ""),
+        f"Your submission: {sub.get('workflow_state', 'none')}"
+        + (f", score {sub.get('score')}" if sub.get("score") is not None else "")
+        + (", late" if sub.get("late") else "") + (", missing" if sub.get("missing") else ""),
+        "",
+        "## Description",
+        _html_to_text(a.get("description"), max_desc_chars) or "(none)",
+    ]
+    files = dict(re.findall(r"/files/(\d+)[^\"']*[\"'][^>]*>([^<]{1,120})<", a.get("description") or ""))
+    if files:
+        out += ["", "## Linked files"] + [f"- {name.strip()} (file id {fid})" for fid, name in files.items()]
+    if include_rubric and a.get("rubric"):
+        total = (a.get("rubric_settings") or {}).get("points_possible", "?")
+        out += ["", f"## Rubric ({total} pts)"]
+        for c in a["rubric"]:
+            ratings = " / ".join(f"{r.get('description')} {r.get('points') or 0:g}" for r in c.get("ratings", []))
+            out.append(f"- [{c.get('points') or 0:g}] {c.get('description', '').strip()}  ({ratings})")
+    return "\n".join(out)
+
+
+@mcp.tool()
+def canvas_whats_due(days: int = 7, include_submitted: bool = False) -> str:
+    """Everything due across ALL Canvas courses in the next 'days' days (local times), via the planner.
+    Achieve/LTI items can show unsubmitted even when done in the external tool."""
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    q = (f"/api/v1/planner/items?per_page=100&start_date={now.strftime(fmt)}"
+         f"&end_date={(now + timedelta(days=days)).strftime(fmt)}")
+    try:
+        items = _canvas_get(q) or []
+    except Exception as e:
+        return f"error: {e}"
+    lines = []
+    for i in items:
+        p = i.get("plannable") or {}
+        subs = i.get("submissions")
+        done = bool(subs.get("submitted")) if isinstance(subs, dict) else False
+        if done and not include_submitted:
+            continue
+        course = re.sub(r"\s+20\d\dW\d.*$", "", i.get("context_name") or "")
+        when = p.get("due_at") or p.get("todo_date") or i.get("plannable_date")
+        lines.append(f"{_local_time(when)} | {course} | {p.get('title', '').strip()} | "
+                     f"{i.get('plannable_type')}" + (" | submitted" if done else ""))
+    return "\n".join(lines) or f"nothing due in the next {days} days"
 
 
 @mcp.tool()

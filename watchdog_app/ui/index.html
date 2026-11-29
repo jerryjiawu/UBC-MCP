@@ -53,6 +53,16 @@
   .tagline { margin: 10px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .32em; text-transform: uppercase; }
 
   .clock { margin-top: auto; }
+  .clock-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .peek { font: 10px var(--mono); color: var(--muted); letter-spacing: .08em; border: 1px solid #ffffff1c;
+    border-radius: 7px; padding: 3px 9px; transition: color .2s, border-color .2s; }
+  .peek:hover { color: var(--text); border-color: #ffffff40; }
+  /* timer hidden: keep the layout, swap the numbers for a quiet placeholder */
+  .hidden-note { display: none; margin-top: 8px; font-weight: 800; font-size: 74px; line-height: 1; color: #262626;
+    letter-spacing: .03em; }
+  .timer-hidden .time, .timer-hidden .seconds, .timer-hidden .ticks { display: none; }
+  .timer-hidden .hidden-note { display: block; }
+  .timer-hidden .stats b { visibility: hidden; }
   .eyebrow { font-size: 10px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
   .on .eyebrow { color: var(--accent); }
   .time { margin-top: 8px; font-weight: 800; font-size: 74px; letter-spacing: .03em; line-height: 1;
@@ -121,8 +131,12 @@
     </div>
 
     <section class="clock" aria-live="off">
-      <div class="eyebrow" id="eyebrow">Last session</div>
+      <div class="clock-head">
+        <div class="eyebrow" id="eyebrow">Last session</div>
+        <button type="button" class="peek" id="peek" title="Show or hide the timer (H)">hide timer</button>
+      </div>
       <div class="time" id="time">00:00:00</div>
+      <div class="hidden-note" aria-label="Timer hidden">--:--:--</div>
       <div class="seconds" id="seconds">T+ <b>0</b> s</div>
       <div class="ticks" id="ticks" aria-hidden="true"></div>
     </section>
@@ -138,6 +152,7 @@
       <li id="mod-phone"><span class="dot" id="phone-dot"></span><span class="mod-name">Phone</span>
         <span class="mod-info" id="phone-text">samsung · standing by</span><button type="button" class="retry" id="retry-phone" hidden>retry</button></li>
       <li id="mod-apps"><span class="dot" id="apps-dot"></span><span class="mod-name">Apps</span><span class="mod-info" id="apps-text">VS Code · allowed</span></li>
+      <li id="mod-screen"><span class="dot" id="screen-dot"></span><span class="mod-name">Screen</span><span class="mod-info" id="screen-text">tracker not running</span></li>
     </ul>
 
     <div class="stats">
@@ -228,6 +243,8 @@
     offset = state.now - Date.now() / 1000;
     const on = state.studying, L = state.lights;
     document.body.classList.toggle('on', on);
+    document.body.classList.toggle('timer-hidden', state.hide_timer);
+    $('peek').textContent = state.hide_timer ? 'show timer' : 'hide timer';
     $('toggle').setAttribute('aria-pressed', String(on));
     $('mode-label').textContent = on ? 'on · lights set to study' : 'off · press space';
     $('eyebrow').textContent = on ? 'Studying' : 'Last session';
@@ -236,6 +253,10 @@
     $('status-text').textContent = L.busy ? L.message : L.ok === false ? L.message
       : L.ok === true ? `jerry-nuc · ${on ? 'study' : 'relax'}` : 'jerry-nuc · standing by';
     $('status-text').title = L.message;
+    const S = state.screen;
+    $('screen-dot').className = 'dot ' + (S && S.fresh ? (S.deducted ? 'fault' : 'ok') : '');
+    $('screen-text').textContent = !S || !S.fresh ? 'tracker not running'
+      : `${S.pc + S.phone} min distracted${S.pc_on ? ` · pc ${S.pc}` : ''}${S.phone_seen ? ` · phone ${S.phone}` : ''} · ${S.deducted} −`;
     const A = state.apps;
     const P = state.phone;
     $('phone-dot').className = 'dot ' + (P.busy ? 'busy' : P.ok === false ? 'fault' : P.ok === true && on ? 'ok' : '');
@@ -277,8 +298,11 @@
   $('retry').addEventListener('click', async () => render(await window.pywebview.api.retry_lights()));
   $('min').addEventListener('click', () => window.pywebview.api.minimize());
   $('close').addEventListener('click', () => window.pywebview.api.close());
+  const toggleTimer = async () => { if (state) render(await window.pywebview.api.set_timer_hidden(!state.hide_timer)); };
+  $('peek').addEventListener('click', toggleTimer);
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+    if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && state) toggleTimer();
   });
 
   window.addEventListener('pywebviewready', async () => {

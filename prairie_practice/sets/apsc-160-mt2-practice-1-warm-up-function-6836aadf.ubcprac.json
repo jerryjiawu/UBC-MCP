@@ -1,0 +1,216 @@
+{
+  "format": "ubc-practice/1",
+  "title": "APSC 160 MT2 Practice 1 \u2014 Warm-up (functions, loops, arrays, strings)",
+  "description": "",
+  "settings": {
+    "time_limit_min": 40,
+    "max_attempts": 0,
+    "language": "c"
+  },
+  "questions": [
+    {
+      "title": "Is it prime?",
+      "function": "is_prime",
+      "returns": "int",
+      "params": [
+        {
+          "name": "n",
+          "type": "int",
+          "input": "int(0..200)"
+        }
+      ],
+      "edge_cases": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          97
+        ],
+        [
+          121
+        ]
+      ],
+      "num_tests": 16,
+      "prompt": "Write the function `is_prime` that returns `1` if `n` is a prime number and\n`0` otherwise. Remember that 0 and 1 are not prime.",
+      "reference": "int is_prime(int n)\n{\n    if (n < 2) return 0;\n    for (int d = 2; d * d <= n; d++) {\n        if (n % d == 0) return 0;\n    }\n    return 1;\n}\n",
+      "language": "c",
+      "topic": "functions",
+      "difficulty": 1,
+      "template": "c_is_prime",
+      "points": 10,
+      "kind": "function",
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "n": "int(0..200)"
+      },
+      "file_data": {},
+      "signature": "int is_prime(int n)",
+      "examples": [
+        {
+          "call": "is_prime(12)",
+          "result": "returns 0"
+        },
+        {
+          "call": "is_prime(197)",
+          "result": "returns 1"
+        },
+        {
+          "call": "is_prime(0)",
+          "result": "returns 0"
+        }
+      ]
+    },
+    {
+      "title": "Palindrome check",
+      "function": "is_palindrome",
+      "returns": "int",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(1..6, ab)"
+        }
+      ],
+      "edge_cases": [
+        [
+          "a"
+        ],
+        [
+          "abba"
+        ],
+        [
+          "abcba"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "racecar"
+        ]
+      ],
+      "prompt": "Write `is_palindrome` that returns `1` if the null-terminated string `str`\nreads the same forwards and backwards, and `0` otherwise. You may use\n`strlen` (include `<string.h>`).",
+      "reference": "#include <string.h>\n\nint is_palindrome(const char str[])\n{\n    int i = 0, j = (int)strlen(str) - 1;\n    while (i < j) {\n        if (str[i] != str[j]) return 0;\n        i++;\n        j--;\n    }\n    return 1;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 2,
+      "template": "c_is_palindrome",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "inputs": {
+        "str": "str(1..6, ab)"
+      },
+      "file_data": {},
+      "signature": "int is_palindrome(const char str[])",
+      "examples": [
+        {
+          "call": "is_palindrome(\"aabaa\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "is_palindrome(\"aaa\")",
+          "result": "returns 1"
+        },
+        {
+          "call": "is_palindrome(\"a\")",
+          "result": "returns 1"
+        }
+      ]
+    },
+    {
+      "kind": "program",
+      "title": "Print a triangle",
+      "inputs": {
+        "n": "int(1..9)"
+      },
+      "stdin": "{n}\n",
+      "prompt": "Write a program that reads a positive integer `n` and prints a right triangle\nof `+` characters with `n` rows: row 1 has one `+`, row 2 has two, and so\non. No spaces, no prompts. For `n = 3`:\n\n```\n+\n++\n+++\n```",
+      "reference": "#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n\nint main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n    for (int row = 1; row <= n; row++) {\n        for (int i = 0; i < row; i++) {\n            printf(\"+\");\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+      "language": "c",
+      "topic": "loops",
+      "difficulty": 1,
+      "template": "c_prog_triangle",
+      "points": 10,
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "function": "main",
+      "file_data": {},
+      "examples": [
+        {
+          "stdin": "2\n",
+          "stdout": "+\n++\n"
+        },
+        {
+          "stdin": "3\n",
+          "stdout": "+\n++\n+++\n"
+        }
+      ]
+    },
+    {
+      "title": "Count a character",
+      "function": "count_char",
+      "returns": "int",
+      "params": [
+        {
+          "name": "str",
+          "type": "const char[]",
+          "input": "str(0..20, abcde)"
+        },
+        {
+          "name": "ch",
+          "type": "char",
+          "input": "choice(\"a\"|\"b\"|\"e\"|\"z\")"
+        }
+      ],
+      "prompt": "Write `count_char` that returns how many times the character `ch` appears in\nthe null-terminated string `str`.",
+      "reference": "int count_char(const char str[], char ch)\n{\n    int count = 0;\n    for (int i = 0; str[i] != '\\0'; i++) {\n        if (str[i] == ch) count++;\n    }\n    return count;\n}\n",
+      "language": "c",
+      "topic": "strings",
+      "difficulty": 1,
+      "template": "c_count_char",
+      "points": 10,
+      "kind": "function",
+      "num_tests": 12,
+      "visible_failures": 3,
+      "constraints": {},
+      "edge_cases": [],
+      "inputs": {
+        "str": "str(0..20, abcde)",
+        "ch": "choice(\"a\"|\"b\"|\"e\"|\"z\")"
+      },
+      "file_data": {},
+      "signature": "int count_char(const char str[], char ch)",
+      "examples": [
+        {
+          "call": "count_char(\"aeaaaabbdedaaaeceacc\", 'z')",
+          "result": "returns 0"
+        },
+        {
+          "call": "count_char(\"abaadcbabccedbcb\", 'a')",
+          "result": "returns 4"
+        },
+        {
+          "call": "count_char(\"\", 'a')",
+          "result": "returns 0"
+        }
+      ]
+    }
+  ]
+}

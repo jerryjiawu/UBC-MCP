@@ -36,6 +36,11 @@ public class LockService extends AccessibilityService {
 
     private static final long POLL_AWAKE_MS = 4000;
     private static final long POLL_ASLEEP_MS = 30000;
+    private static final long USAGE_EVERY_MS = 10 * 60 * 1000L;
+    private long lastUsageUpload = 0;
+    private static final long LOOKUP_EVERY_MS = 60 * 1000L;
+    private int failures = 0;
+    private long lastLookup = 0;
 
     private Prefs prefs;
     private LockOverlay overlay;
@@ -51,12 +56,38 @@ public class LockService extends AccessibilityService {
             try {
                 StateClient.State s = StateClient.fetch(prefs.url());
                 prefs.recordOk(s.studying, s.startedAt, now);
+                failures = 0;
             } catch (Exception e) {
                 String msg = e.getMessage();
                 prefs.recordError(e.getClass().getSimpleName() + (msg == null ? "" : ": " + msg), now);
+                failures++;
+                // NUC unreachable a few times in a row: it may have a new IP -- ask the cloud
+                if (failures >= 3 && now - lastLookup >= LOOKUP_EVERY_MS) {
+                    lastLookup = now;
+                    try {
+                        String ip = NucLocator.lookup(LockService.this);
+                        String current = new java.net.URL(prefs.url()).getHost();
+                        if (ip != null && !ip.equals(current)) {
+                            prefs.setUrl(NucLocator.withHost(prefs.url(), ip));
+                            failures = 0;
+                        }
+                    } catch (Exception ignored) {
+                        // no internet either: try again next round
+                    }
+                }
             }
             prefs.beat(now);
             main.post(LockService.this::refresh);
+            // screen time: upload today's per-app usage every 10 minutes
+            if (now - lastUsageUpload >= USAGE_EVERY_MS && UsageReporter.hasAccess(LockService.this)) {
+                lastUsageUpload = now;
+                try {
+                    UsageReporter.upload(LockService.this, prefs.url());
+                    prefs.recordUsage(now, "");
+                } catch (Exception e) {
+                    prefs.recordUsage(0, e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+                }
+            }
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             net.postDelayed(this, pm != null && pm.isInteractive() ? POLL_AWAKE_MS : POLL_ASLEEP_MS);
         }

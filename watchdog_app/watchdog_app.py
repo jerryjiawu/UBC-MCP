@@ -104,6 +104,25 @@ def run_mood(mode):
     return run_remote(mode=mode)["lights"]
 
 
+SCREEN_PATH = os.path.join(STATE_DIR, "screentime.json")  # written by screentime.py
+
+
+def _screen_time():
+    """Today's distraction minutes from the background tracker (None if not running today)."""
+    try:
+        with open(SCREEN_PATH, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if d.get("date") != time.strftime("%Y-%m-%d"):
+        return None
+    pc_on = (dotenv_values(ENV_PATH).get("SCREENTIME_PC") or "on").lower() not in ("off", "0", "false", "no")
+    pc = sum(d.get("pc_sec", {}).values()) / 60 if pc_on else 0
+    phone = sum(d.get("phone_min", {}).values())
+    return {"pc_on": pc_on, "pc": round(pc), "phone": round(phone), "deducted": d.get("deducted", 0),
+            "fresh": time.time() - d.get("saved", 0) < 180, "phone_seen": bool(d.get("phone_updated"))}
+
+
 def _load_state():
     try:
         with open(STATE_PATH, encoding="utf-8") as fh:
@@ -146,9 +165,11 @@ class Api:
             "now": time.time(),
             "last_session": s.get("last_session", 0),
             "today_total": s["today"].get(self._today_key(), 0),
+            "hide_timer": bool(s.get("hide_timer", False)),
             "lights": dict(self._lights),
             "phone": dict(self._phone),
             "apps": self._blocker.status(),
+            "screen": _screen_time(),
         }
 
     def _signal(self):
@@ -207,6 +228,13 @@ class Api:
                 # the phone's lock screen shows the session timer: keep it in sync
                 threading.Thread(target=self._push_phone, daemon=True).start()
             _save_state(s)
+        return self._snapshot()
+
+    def set_timer_hidden(self, hidden):
+        """Windows display preference only -- the phone and NUC are unaffected."""
+        with self._lock:
+            self._state["hide_timer"] = bool(hidden)
+            _save_state(self._state)
         return self._snapshot()
 
     def retry_lights(self):
