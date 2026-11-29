@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>jerry-nuc</title>
+<style>
+  :root { --bg:#12161c; --card:#1b212b; --line:#2a3240; --fg:#e8edf4; --dim:#8b97a8; --ok:#5ad19a; --warn:#f2b84b; --bad:#ef6a6a; --acc:#ff9a4d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif; padding:max(14px,env(safe-area-inset-top)) 14px 40px; }
+  header { display:flex; align-items:center; gap:10px; margin:4px 0 14px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--dim); }
+  .dot.ok { background:var(--ok); box-shadow:0 0 8px var(--ok); } .dot.bad { background:var(--bad); }
+  #age { color:var(--dim); font-size:13px; margin-left:auto; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); max-width:1100px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .card h2 { margin:0 0 10px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+  .wide { grid-column:1/-1; }
+  #frame { width:100%; border-radius:10px; display:block; background:#000; aspect-ratio:5/3; object-fit:cover; image-rendering:auto; }
+  .status { font-size:18px; font-weight:600; margin:2px 0 4px; }
+  .thought { color:var(--dim); font-style:italic; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+  .big div { background:var(--bg); border-radius:10px; padding:10px; }
+  .big b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .big span { color:var(--dim); font-size:12px; }
+  .row { display:grid; grid-template-columns:96px 1fr 38px; gap:8px; align-items:center; margin:5px 0; font-size:13px; }
+  .row .lbl { color:var(--dim); } .row .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--dim); }
+  .bar { height:8px; background:var(--bg); border-radius:5px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); border-radius:5px; }
+  .bar.ok i { background:var(--ok); } .bar.warn i { background:var(--warn); } .bar.bad i { background:var(--bad); }
+  svg.spark { width:100%; height:54px; display:block; } .cap { display:flex; justify-content:space-between; color:var(--dim); font-size:12px; margin-top:2px; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; } .kv dt { color:var(--dim); } .kv dd { margin:0; text-align:right; word-break:break-word; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:99px; background:var(--bg); border:1px solid var(--line); font-size:12px; margin:0 4px 4px 0; }
+  .chip.ok { color:var(--ok); } .chip.bad { color:var(--bad); }
+  #gate { max-width:360px; margin:20vh auto; text-align:center; } #gate input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); font-size:16px; margin:12px 0; }
+  #gate button { padding:10px 18px; border-radius:10px; border:0; background:var(--acc); color:#000; font-weight:650; font-size:15px; }
+  #err { color:var(--bad); font-size:13px; min-height:18px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <h1>jerry-nuc</h1>
+  <p style="color:var(--dim)">Enter the viewer key once. It stays on this device.</p>
+  <input id="key" type="password" placeholder="viewer key" autocomplete="off">
+  <button id="go">Open</button>
+  <div id="err"></div>
+</div>
+
+<main id="app" hidden>
+  <header><span class="dot" id="dot"></span><h1>jerry-nuc</h1><span id="age">connecting…</span></header>
+  <div class="grid">
+    <section class="card">
+      <h2>Fennel's room</h2>
+      <img id="frame" alt="what the NUC screen shows right now">
+      <div class="cap"><span id="screenmode">&nbsp;</span><span id="frameage"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Fennel</h2>
+      <div class="status" id="status">…</div>
+      <div class="thought" id="thought"></div>
+      <div id="chips" style="margin:8px 0"></div>
+      <div id="needs"></div>
+    </section>
+
+    <section class="card">
+      <h2>System</h2>
+      <div class="big">
+        <div><b id="cpu">–</b><span>CPU package</span></div>
+        <div><b id="load">–</b><span>load (8 cores)</span></div>
+        <div><b id="mem">–</b><span>memory</span></div>
+      </div>
+      <div id="bars"></div>
+      <dl class="kv" id="kv" style="margin-top:10px"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Last ~2 hours</h2>
+      <div class="cap"><span>CPU temp °C</span><span id="s1"></span></div><svg class="spark" id="sp1" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+      <div class="cap" style="margin-top:8px"><span>Load (1 min)</span><span id="s2"></span></div><svg class="spark" id="sp2" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+      <div class="cap" style="margin-top:8px"><span>Memory %</span><span id="s3"></span></div><svg class="spark" id="sp3" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY = localStorage.getItem('nucKey') || '';
+const m = location.hash.match(/k=([^&]+)/);
+if (m) { KEY = decodeURIComponent(m[1]); localStorage.setItem('nucKey', KEY); history.replaceState(null, '', location.pathname); }
+
+const NEEDS = [['energy','Energy',1],['comfort','Comfort',1],['hygiene','Hygiene',1],['social','Social',1],['stimulation','Stimulation',1],['boredom','Boredom',0],['bladder','Bladder',0],['sleepPressure','Sleepy',0]];
+function bar(label, frac, text, goodHigh) {
+  frac = Math.max(0, Math.min(1, frac || 0));
+  const cls = goodHigh === null ? '' : (goodHigh ? (frac > .5 ? 'ok' : frac > .25 ? 'warn' : 'bad') : (frac < .5 ? 'ok' : frac < .75 ? 'warn' : 'bad'));
+  return `<div class="row"><span class="lbl">${esc(label)}</span><div class="bar ${cls}"><i style="width:${(frac*100).toFixed(0)}%"></i></div><span class="v">${esc(text)}</span></div>`;
+}
+function spark(id, pts, color) {
+  const v = pts.filter(p => p[1] != null);
+  const el = $(id); if (v.length < 2) { el.innerHTML = ''; return; }
+  const t0 = v[0][0], t1 = v[v.length-1][0] || t0 + 1;
+  let lo = Math.min(...v.map(p => p[1])), hi = Math.max(...v.map(p => p[1]));
+  if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
+  const d = v.map((p,i) => `${i?'L':'M'}${((p[0]-t0)/(t1-t0||1)*300).toFixed(1)},${(50-(p[1]-lo)/(hi-lo)*46).toFixed(1)}`).join('');
+  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  return [lo, hi, v[v.length-1][1]];
+}
+function ago(s) { s = Math.max(0, Math.round(s)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s/60) + ' min ago' : (s/3600).toFixed(1) + ' h ago'; }
+function dur(s) { const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), mi = Math.floor(s%3600/60); return (d ? d+'d ' : '') + h + 'h ' + mi + 'm'; }
+const fmtGB = b => b == null ? '–' : (b/1e9 >= 1000 ? (b/1e12).toFixed(1)+' TB' : (b/1e9).toFixed(0)+' GB');
+
+async function api(path) {
+  const r = await fetch(path, { headers: { 'X-API-Key': KEY }, cache: 'no-store' });
+  if (r.status === 401) { localStorage.removeItem('nucKey'); KEY = ''; show(); throw new Error('bad key'); }
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  return r;
+}
+function show() { $('gate').hidden = !!KEY; $('app').hidden = !KEY; }
+
+async function tick() {
+  try {
+    const d = await (await api('/nuc/data')).json();
+    const L = d.latest, S = L.system || {}, F = L.fox || null, age = d.now - L.received;
+    $('dot').className = 'dot ' + (age < 120 ? 'ok' : 'bad');
+    $('age').textContent = 'updated ' + ago(age);
+    $('cpu').textContent = S.cpu_temp_c != null ? S.cpu_temp_c.toFixed(0) + '°' : '–';
+    $('load').textContent = S.load ? S.load[0].toFixed(2) : '–';
+    $('mem').textContent = S.mem_pct != null ? S.mem_pct.toFixed(0) + '%' : '–';
+    const cores = S.cores || 8;
+    let b = '';
+    if (S.cpu_temp_c != null) b += bar('CPU temp', S.cpu_temp_c/100, S.cpu_temp_c.toFixed(0)+'°', false);
+    if (S.load) b += bar('Load', S.load[0]/cores, S.load[0].toFixed(1), false);
+    if (S.mem_pct != null) b += bar('Memory', S.mem_pct/100, S.mem_pct.toFixed(0)+'%', false);
+    (S.disks || []).forEach(k => b += bar(k.name, k.used/k.total, (k.used/k.total*100).toFixed(0)+'%', false));
+    $('bars').innerHTML = b;
+    const kv = [['Uptime', S.uptime_s != null ? dur(S.uptime_s) : '–'], ['Other temps', (S.temps || []).map(t => t.name + ' ' + t.c.toFixed(0) + '°').join(' · ') || '–'],
+      ['Mem used', S.mem_used_mb != null ? (S.mem_used_mb/1024).toFixed(1) + ' / ' + (S.mem_total_mb/1024).toFixed(1) + ' GB' : '–'],
+      ['Tailscale IP', S.tailscale_ip || '–'], ['LAN IP', S.lan_ip || '–'], ['Wi-Fi signal', S.wifi_dbm != null ? S.wifi_dbm + ' dBm' : '–'],
+      ['Disk free', (S.disks || []).map(k => k.name + ' ' + fmtGB(k.total-k.used)).join(' · ') || '–']];
+    $('kv').innerHTML = kv.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    $('screenmode').textContent = L.display_mode ? 'Screen mode: ' + L.display_mode : '';
+
+    if (F) {
+      $('status').textContent = F.activity || F.status || '…';
+      $('thought').textContent = F.thought ? '“' + F.thought + '”' : '';
+      const chips = [];
+      (F.dominant || []).forEach(e => chips.push(`<span class="chip">${esc(e)}</span>`));
+      if (F.health) Object.entries(F.health).forEach(([k,v]) => chips.push(`<span class="chip ${v === 'ok' ? 'ok' : 'bad'}">${esc(k)}: ${esc(v)}</span>`));
+      if (F.budget_remaining != null) chips.push(`<span class="chip">budget left $${esc(F.budget_remaining.toFixed(2))}</span>`);
+      $('chips').innerHTML = chips.join('');
+      const n = F.needs || {};
+      $('needs').innerHTML = NEEDS.filter(x => n[x[0]] != null).map(([k,l,good]) => bar(l, n[k], (n[k]*100).toFixed(0)+'%', !!good)).join('');
+    } else { $('status').textContent = 'Fox server unreachable'; $('needs').innerHTML = ''; }
+
+    const h = d.history;
+    const a = spark('sp1', h.map(p => [p[0], p[1]]), '#ff9a4d'), b2 = spark('sp2', h.map(p => [p[0], p[2]]), '#5ac8fa'), c = spark('sp3', h.map(p => [p[0], p[3]]), '#b28dff');
+    if (a) $('s1').textContent = `${a[0].toFixed(0)}–${a[1].toFixed(0)} · now ${a[2].toFixed(0)}`;
+    if (b2) $('s2').textContent = `${b2[0].toFixed(1)}–${b2[1].toFixed(1)} · now ${b2[2].toFixed(1)}`;
+    if (c) $('s3').textContent = `${c[0].toFixed(0)}–${c[1].toFixed(0)} · now ${c[2].toFixed(0)}`;
+
+    if (d.frame_at) {
+      const fr = await api('/nuc/frame'); const blob = await fr.blob();
+      const old = $('frame').src; $('frame').src = URL.createObjectURL(blob); if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+      $('frameage').textContent = ago(d.now - d.frame_at);
+    }
+  } catch (e) { if (KEY) { $('dot').className = 'dot bad'; $('age').textContent = e.message === 'bad key' ? '' : 'offline: ' + e.message; } }
+}
+$('go').onclick = () => { KEY = $('key').value.trim(); if (KEY) { localStorage.setItem('nucKey', KEY); show(); tick(); } };
+$('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+show(); if (KEY) tick();
+setInterval(() => { if (KEY && !document.hidden) tick(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY) tick(); });
+</script>
+</body>
+</html>

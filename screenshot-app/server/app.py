@@ -183,6 +183,73 @@ def get_device(name):
     return resp
 
 
+# --- NUC dashboard -----------------------------------------------------------
+# The NUC POSTs a JSON snapshot (system sensors + the fox pet's state) every
+# ~30 s and a small JPEG of its screen. /nuc is the page; /nuc/data and
+# /nuc/frame need the read-only key (same one as GET /device), so the page never
+# holds the write key. In memory only, like everything else here.
+
+_nuc = {"latest": None, "frame": None, "frame_at": 0.0}
+_nuc_hist = deque(maxlen=240)  # ~2 h of (t, cpu_temp, load1, mem_pct)
+MAX_NUC_JSON = 64 * 1024
+MAX_NUC_FRAME = 400 * 1024
+
+
+@app.route("/nuc/report", methods=["POST"])
+def nuc_report():
+    _check_auth()
+    raw = request.get_data()
+    if len(raw) > MAX_NUC_JSON:
+        abort(413, description="Snapshot too large.")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400, description="Expected a JSON object.")
+    data["received"] = time.time()
+    _nuc["latest"] = data
+    sysd = data.get("system") or {}
+    _nuc_hist.append([
+        data["received"], sysd.get("cpu_temp_c"), (sysd.get("load") or [None])[0], sysd.get("mem_pct"),
+    ])
+    return jsonify(status="ok"), 200
+
+
+@app.route("/nuc/frame", methods=["POST"])
+def nuc_frame_upload():
+    _check_auth()
+    data = request.get_data()
+    if not data or len(data) > MAX_NUC_FRAME:
+        abort(400, description="Missing or oversized frame.")
+    _nuc["frame"], _nuc["frame_at"] = data, time.time()
+    return jsonify(status="ok"), 200
+
+
+@app.route("/nuc/data", methods=["GET"])
+def nuc_data():
+    _check_device_read()
+    if not _nuc["latest"]:
+        abort(404, description="The NUC hasn't reported yet.")
+    resp = jsonify(latest=_nuc["latest"], history=list(_nuc_hist), frame_at=_nuc["frame_at"], now=time.time())
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/nuc/frame", methods=["GET"])
+def nuc_frame():
+    _check_device_read()
+    if not _nuc["frame"]:
+        abort(404, description="No frame yet.")
+    resp = Response(_nuc["frame"], mimetype="image/jpeg")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/nuc", methods=["GET"])
+def nuc_page():
+    resp = send_from_directory(STATIC_DIR, "nuc.html")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 # --- Web app (PWA) -----------------------------------------------------------
 
 @app.route("/", methods=["GET"])
