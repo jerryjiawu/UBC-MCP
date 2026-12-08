@@ -492,7 +492,7 @@ def nuc_page():
 # hold a secret. Ids are random and only kept in memory until they go quiet.
 
 _study = {}  # id -> time of last ping (monotonic)
-STUDY_TTL = 35  # seconds: three missed pings means offline
+STUDY_TTL = 90  # seconds: browsers slow hidden tabs to one ping a minute
 MAX_STUDY = 2000
 
 
