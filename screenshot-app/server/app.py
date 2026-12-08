@@ -9,6 +9,7 @@ Endpoints:
   GET  /screenshot        - requires X-API-Key header; returns the latest image
   GET  /screenshots       - requires X-API-Key header; JSON list, newest first
   GET  /screenshots/<id>  - requires X-API-Key header; returns that image
+  POST /study/ping        - no auth; study dashboard heartbeat, returns how many are online
   POST /screenshots/<id>/text - requires X-API-Key header; body = OCR text (UTF-8)
 
 Images are kept in memory only (no disk persistence), capped at HISTORY_SIZE.
@@ -482,6 +483,34 @@ def nuc_files_get():
 def nuc_page():
     resp = send_from_directory(STATIC_DIR, "nuc.html")
     resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+# --- Study dashboard presence --------------------------------------------------
+# Each study dashboard POSTs {"id": <random 32-hex id>} every 10 s and gets back how
+# many dashboards pinged recently. No key: other people run the dashboard, so it can't
+# hold a secret. Ids are random and only kept in memory until they go quiet.
+
+_study = {}  # id -> time of last ping (monotonic)
+STUDY_TTL = 35  # seconds: three missed pings means offline
+MAX_STUDY = 2000
+
+
+@app.route("/study/ping", methods=["POST"])
+def study_ping():
+    if (request.content_length or 0) > 1024:
+        abort(413, description="Ping too large.")
+    data = request.get_json(silent=True)
+    cid = data.get("id") if isinstance(data, dict) else None
+    if not isinstance(cid, str) or not _re.fullmatch(r"[0-9a-f]{32}", cid):
+        abort(400, description="Expected {\"id\": <32 hex characters>}.")
+    now = time.monotonic()
+    for k in [k for k, t in _study.items() if now - t > STUDY_TTL]:
+        _study.pop(k, None)
+    if cid in _study or len(_study) < MAX_STUDY:
+        _study[cid] = now
+    resp = jsonify(online=len(_study))
+    resp.headers["Cache-Control"] = "no-store"
     return resp
 
 
