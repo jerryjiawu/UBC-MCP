@@ -224,11 +224,22 @@ def _wait_for_manual_auth(driver, timeout=MANUAL_AUTH_TIMEOUT):
 def CWL_login(driver, url):
     driver.get(url)
 
-    try:
-        username_field = driver.find_element("id", "username")
-        password_field = driver.find_element("id", "password")
-    except NoSuchElementException:
-        # already signed in from a previous session (cookies + Duo trust persisted in the profile)
+    # Canvas now bounces through *.login.instructure.com / sso.canvaslms.com with JS
+    # redirects before reaching the CWL form, so wait for the redirects to settle
+    # instead of checking immediately (which wrongly concluded "already signed in").
+    username_field = password_field = None
+    end = time.time() + 20
+    while time.time() < end:
+        try:
+            username_field = driver.find_element("id", "username")
+            password_field = driver.find_element("id", "password")
+            break
+        except NoSuchElementException:
+            cur = driver.current_url
+            if not any(h in cur for h in ("login.instructure.com", "sso.canvaslms.com", "authentication.ubc.ca", "/login")):
+                return driver  # landed on the real site: already signed in
+            time.sleep(0.5)
+    if username_field is None:
         return driver
 
     username_field.send_keys(USERNAME)
